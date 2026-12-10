@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0F1216">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kuntosaliapuri">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Kuntosaliapuri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,0,0&display=block" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0F1216;--card:#181C22;--card2:#20262E;--line:#2A313A;--text:#EEF1F4;--muted:#8E99A6;--acc:#B8F04A;--ink:#11150A;--blue:#5AB0FF;--red:#FF6363;--done:#1F2B14;--navy:#FFFFFF;--n50:#6B7684;--n75:#A8B3BF;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-feature-settings:'liga';vertical-align:middle;overflow:hidden;max-width:1.2em}
+header.top{position:sticky;top:0;z-index:20;background:rgba(15,18,22,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;border-bottom:1px solid var(--line)}
+header.top h1{margin:0;font-weight:800;font-size:24px;letter-spacing:-.3px}
+header.top h1::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:6px;vertical-align:middle}
+header.top .sub{font-size:13px;color:var(--muted);margin-top:2px;min-height:16px}
+main{padding:12px 12px calc(100px + var(--sb));max-width:640px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(20,24,29,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding-bottom:var(--sb);z-index:30}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 0 7px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.tabs button .ms{font-size:24px;padding:2px 14px;border-radius:14px;max-width:none;box-sizing:content-box;width:24px}
+nav.tabs button.on{color:var(--text);font-weight:600}
+nav.tabs button.on .ms{background:var(--acc);color:var(--ink)}
+h2{font-size:19px;font-weight:700;margin:4px 0 10px;color:var(--text)}
+h3{font-size:13px;font-weight:700;margin:18px 2px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.muted{color:var(--muted)}.small{font-size:13.5px}
+.row{display:flex;align-items:center;gap:8px}.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--acc);background:var(--acc);color:var(--ink);padding:0 16px;min-height:46px;font-weight:700;cursor:pointer;text-decoration:none;font-size:15.5px;border-radius:12px}
+.btn.sec{background:transparent;color:var(--acc)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--acc)}
+.btn.danger{background:transparent;border-color:var(--line);color:var(--red)}
+.btn.block{width:100%}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns>.btn{flex:1}
+.iconbtn{border:0;background:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;border-radius:10px}
+input.f,select.f,textarea.f{width:100%;border:1px solid var(--line);background:var(--card2);padding:10px 12px;font-size:16px;min-height:46px;border-radius:10px}
+input.f:focus,select.f:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:var(--acc)}
+label.l{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:24px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.wk-name{border:0;border-bottom:1px solid var(--line);font-size:20px;font-weight:700;color:var(--text);padding:4px 0;width:100%;background:none;border-radius:0}
+.wk-name:focus{outline:none;border-bottom-color:var(--acc)}
+.ex-head{display:flex;align-items:center;gap:6px;margin:-4px -6px 2px 0}
+.ex-title{flex:1;border:0;background:none;text-align:left;padding:4px 0;font-size:17px;font-weight:700;color:var(--text);cursor:pointer}
+.prev{font-size:13px;color:var(--muted);margin-bottom:8px}
+.sg{display:grid;grid-template-columns:30px 1fr 1fr 46px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.sg.h{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.sg.h span{text-align:center}
+.sg .n{text-align:center;font-weight:700;color:var(--n75)}
+.sg input{width:100%;height:46px;border:1px solid var(--line);text-align:center;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--card2);border-radius:10px;padding:0}
+.sg input::placeholder{color:#55606C;font-weight:500}
+.sg input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.sg.done input{background:var(--done);border-color:#3D5424}
+.chk{height:46px;border:1px solid var(--line);background:var(--card2);color:var(--n50);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.sg.done .chk{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.rm{border:0;background:none;color:var(--n50);cursor:pointer;height:46px;padding:0}
+.elapsed{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600}
+.search{position:relative;margin-bottom:8px}
+.search .ms{position:absolute;left:12px;top:12px;color:var(--n50)}
+.search input{padding-left:42px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap;border-radius:999px;color:var(--text)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:600}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ex-row{display:flex;align-items:center;gap:12px;padding:8px 6px 8px 10px;border-bottom:1px solid var(--line);cursor:pointer;min-height:62px}
+.ex-row:last-child{border-bottom:0}
+.ex-row:active{background:var(--card2)}
+.thumb{width:52px;height:44px;flex:none;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--n50);overflow:hidden;border-radius:8px}
+.thumb:not(:has(img)){background:var(--card2)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.ex-txt{flex:1;min-width:0}
+.ex-txt b{display:block;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis}
+.ex-txt small{color:var(--muted);font-size:13px}
+.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);padding:3px 9px;font-size:12.5px;margin:0 4px 4px 0;color:var(--n75);border-radius:999px}
+.anim{background:#fff;border-radius:14px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
+.anim img{width:100%;height:100%;object-fit:contain}
+ol.instr{padding-left:20px;margin:6px 0;line-height:1.45}
+ol.instr li{margin-bottom:6px}
+.wk{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);padding:12px 14px;margin-bottom:8px;cursor:pointer;border-radius:14px}
+.wk b{color:var(--text);font-size:16.5px;font-weight:700}
+.wk .meta{font-size:13.5px;color:var(--muted);margin-top:3px}
+.month{margin:16px 2px 8px;font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+table.sets{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+table.sets td{padding:5px 4px;border-bottom:1px solid var(--line)}
+table.sets td:first-child{color:var(--muted);width:30px}
+#sheetWrap{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#sheetWrap[hidden]{display:none}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:0 14px calc(20px + var(--sb));-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:20px 20px 0 0;border-top:1px solid var(--line)}
+.sheet-h{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:14px 0 8px;z-index:2}
+.sheet-h h2{flex:1;margin:0}
+#rest{position:fixed;left:8px;right:8px;bottom:calc(66px + var(--sb));z-index:40;background:var(--acc);color:var(--ink);display:flex;align-items:center;gap:6px;padding:8px 10px 8px 16px;overflow:hidden;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#rest[hidden]{display:none}
+#rest .t{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;min-width:64px}
+#rest .grow{color:var(--ink)!important;opacity:.7}
+#rest button{border:1px solid rgba(17,21,10,.35);background:none;color:var(--ink);min-width:48px;height:38px;cursor:pointer;border-radius:10px;font-weight:700}
+#restP{position:absolute;left:0;bottom:0;height:4px;background:var(--ink);opacity:.35;width:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + var(--sb));background:var(--text);color:var(--bg);padding:10px 16px;z-index:60;font-size:15px;font-weight:600;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;border-radius:12px}
+#toast.on{opacity:1}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)}
+.empty .ms{font-size:40px;max-width:none;color:var(--n50);display:block;margin:0 auto 6px}
+.metrics{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pr:last-child{border-bottom:0}
+.pr b{font-variant-numeric:tabular-nums;color:var(--acc)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+.switch input{width:22px;height:22px;accent-color:var(--acc)}
+a{color:var(--blue)}
+select.f option{background:var(--card2)}
+</style>
+</head>
+<body>
+<header class="top"><h1 id="title">Treeni</h1><div class="sub" id="subtitle"></div></header>
+<main id="main"></main>
+<div id="rest" hidden><span class="ms">timer</span><span class="t" id="restT">0:00</span><span class="grow small" style="color:var(--n25)">Lepo</span><button data-act="rest-15">−15</button><button data-act="rest+15">+15</button><button data-act="reststop" aria-label="Lopeta lepo"><span class="ms">close</span></button><div id="restP"></div></div>
+<nav class="tabs" id="tabs">
+  <button data-act="tab" data-v="treeni"><span class="ms">fitness_center</span>Treeni</button>
+  <button data-act="tab" data-v="historia"><span class="ms">calendar_month</span>Historia</button>
+  <button data-act="tab" data-v="kehitys"><span class="ms">monitoring</span>Kehitys</button>
+  <button data-act="tab" data-v="liikkeet"><span class="ms">menu_book</span>Liikkeet</button>
+  <button data-act="tab" data-v="asetukset"><span class="ms">settings</span>Asetukset</button>
+</nav>
+<div id="sheetWrap" hidden><div id="sheet"></div></div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+/* ---------- apufunktiot ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const num = v => { if (v === '' || v == null) return ''; const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? '' : n; };
+const has = v => v !== '' && v != null;
+const fmtN = n => (n === '' || n == null || isNaN(n)) ? '–' : (Math.round(n * 10) / 10).toString().replace('.', ',');
+const fmtBig = n => Math.round(n).toLocaleString('fi-FI');
+const fmtDate = t => new Date(t).toLocaleDateString('fi-FI', {weekday:'short', day:'numeric', month:'numeric', year:'numeric'});
+const fmtDM = t => { const d = new Date(t); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const fmtDur = ms => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
+const clock = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + ss : m + ':' + ss; };
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms); }
+
+/* ---------- tila ---------- */
+const KEY = 'kuntosaliapuri.v1', DBKEY = 'kuntosaliapuri.db.v1';
+const DEF = () => ({workouts: [], active: null, custom: [], templates: [], bw: [], settings: {rest: 90, autoRest: true, sound: true}});
+function load() {
+  let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const d = DEF(); s = Object.assign(d, s || {}); s.settings = Object.assign(DEF().settings, s.settings || {}); return s;
+}
+let S = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Tallennus epäonnistui: ' + e.message, 4000); } }
+let saveT; const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 300); };
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ---------- liikepankki ---------- */
+const EQ = {T:'Levytanko', K:'Käsipainot', L:'Talja', M:'Laite', B:'Kehonpaino', KK:'Kahvakuula', N:'Kuminauha', EZ:'EZ-tanko', S:'Smith-laite', O:'Muu'};
+const GROUPS = ['Rinta','Selkä','Olkapäät','Hauis','Ojentajat','Jalat','Takareidet','Pakarat','Pohkeet','Vatsa','Kyynärvarret','Koko keho','Kardio','Liikkuvuus'];
+// muoto: suomenkielinen nimi | englanninkielinen nimi (avoimen liikekannan nimi kuville) | väline | tyyppi (w=paino+toistot, b=kehonpaino, t=aika, c=kardio)
+const CUR = `
+#Rinta
+Penkkipunnerrus|Barbell Bench Press - Medium Grip|T
+Vinopenkkipunnerrus tangolla|Barbell Incline Bench Press - Medium Grip|T
+Alaviistopenkkipunnerrus|Decline Barbell Bench Press|T
+Leveä penkkipunnerrus|Wide-Grip Barbell Bench Press|T
+Penkkipunnerrus käsipainoilla|Dumbbell Bench Press|K
+Vinopenkkipunnerrus käsipainoilla|Incline Dumbbell Press|K
+Alaviistopenkki käsipainoilla|Decline Dumbbell Bench Press|K
+Käsipainoaukaisut|Dumbbell Flyes|K
+Vinoaukaisut käsipainoilla|Incline Dumbbell Flyes|K
+Ristikkäistalja|Cable Crossover|L
+Ristikkäistalja alhaalta|Low Cable Crossover|L
+Taljaaukaisut vinopenkillä|Incline Cable Flye|L
+Perhoslaite (pec deck)|Butterfly|M
+Rintaprässi laitteessa|Machine Bench Press|M
+Vinoprässi laitteessa|Leverage Incline Chest Press|M
+Penkkipunnerrus Smith-laitteessa|Smith Machine Bench Press|S
+Vinopenkki Smith-laitteessa|Smith Machine Incline Bench Press|S
+Punnerrus|Pushups|B|b
+Punnerrus jalat koroksella|Push-Ups With Feet Elevated|B|b
+Leveä punnerrus|Push-Up Wide|B|b
+Dipit (rinta)|Dips - Chest Version|B|b
+Pullover käsipainolla|Straight-Arm Dumbbell Pullover|K
+Lattiapunnerrus käsipainoilla|Dumbbell Floor Press|K
+Svend press|Svend Press|O
+#Selkä
+Maastaveto|Barbell Deadlift|T
+Sumomaastaveto|Sumo Deadlift|T
+Trap bar -maastaveto|Trap Bar Deadlift|T
+Rack pull|Rack Pulls|T
+Leuanveto|Pullups|B|b
+Leuanveto vastaotteella|Chin-Up|B|b
+Painotettu leuanveto|Weighted Pull Ups|B|b
+Avustettu leuanveto kuminauhalla|Band Assisted Pull-Up|N|b
+Ylätalja leveällä otteella|Wide-Grip Lat Pulldown|L
+Ylätalja kapealla otteella|Close-Grip Front Lat Pulldown|L
+Ylätalja V-kahvalla|V-Bar Pulldown|L
+Ylätalja vastaotteella|Underhand Cable Pulldowns|L
+Yhden käden ylätalja|One Arm Lat Pulldown|L
+Kulmasoutu tangolla|Bent Over Barbell Row|T
+Kulmasoutu vastaotteella|Reverse Grip Bent-Over Rows|T
+Kulmasoutu käsipainoilla|Bent Over Two-Dumbbell Row|K
+Yhden käden soutu käsipainolla|One-Arm Dumbbell Row|K
+Alatalja (istuva taljasoutu)|Seated Cable Rows|L
+Yhden käden taljasoutu|Seated One-arm Cable Pulley Rows|L
+T-tankosoutu|T-Bar Row with Handle|T
+Soutu vinopenkillä käsipainoilla|Dumbbell Incline Row|K
+Laitesoutu|Leverage Iso Row|M
+Kehonpainosoutu (inverted row)|Inverted Row|B|b
+Suorin käsin alasveto taljassa|Straight-Arm Pulldown|L
+Face pull|Face Pull|L
+Selänojennus|Hyperextensions (Back Extensions)|M|b
+Käänteinen selänojennus|Reverse Hyperextension|M|b
+Hyvää huomenta (good morning)|Good Morning|T
+Kohautus tangolla|Barbell Shrug|T
+Kohautus käsipainoilla|Dumbbell Shrug|K
+Kohautus taljassa|Cable Shrugs|L
+#Olkapäät
+Pystypunnerrus tangolla|Standing Military Press|T
+Istuva pystypunnerrus tangolla|Seated Barbell Military Press|T
+Pystypunnerrus käsipainoilla istuen|Seated Dumbbell Press|K
+Pystypunnerrus käsipainoilla seisten|Standing Dumbbell Press|K
+Arnold-punnerrus|Arnold Dumbbell Press|K
+Push press|Push Press|T
+Olkapääprässi laitteessa|Machine Shoulder (Military) Press|M
+Pystypunnerrus Smith-laitteessa|Smith Machine Overhead Shoulder Press|S
+Vipunosto sivulle|Side Lateral Raise|K
+Vipunosto sivulle istuen|Seated Side Lateral Raise|K
+Vipunosto sivulle taljassa|Standing Low-Pulley Deltoid Raise|L
+Vipunosto eteen|Front Dumbbell Raise|K
+Levynosto eteen|Front Plate Raise|O
+Takaolkapää kumarassa käsipainoilla|Seated Bent-Over Rear Delt Raise|K
+Takaolkapää laitteessa (reverse fly)|Reverse Machine Flyes|M
+Takaolkapää taljassa|Cable Rear Delt Fly|L
+Pystysoutu tangolla|Upright Barbell Row|T
+Pystysoutu taljassa|Upright Cable Row|L
+Ulkokierto taljassa|External Rotation with Cable|L
+Ulkokierto kuminauhalla|External Rotation with Band|N
+Kuminauhan levitys (band pull apart)|Band Pull Apart|N
+Cuban press|Cuban Press|K
+Landmine-punnerrus|Landmine Press|T
+Käsilläseisontapunnerrus|Handstand Push-Ups|B|b
+#Hauis
+Hauiskääntö tangolla|Barbell Curl|T
+Hauiskääntö EZ-tangolla|EZ-Bar Curl|EZ
+Hauiskääntö käsipainoilla|Dumbbell Bicep Curl|K
+Vuorotteleva hauiskääntö|Dumbbell Alternate Bicep Curl|K
+Vasarakääntö|Hammer Curls|K
+Vasarakääntö köydellä taljassa|Cable Hammer Curls - Rope Attachment|L
+Keskittynyt hauiskääntö|Concentration Curls|K
+Scott-kääntö|Preacher Curl|EZ
+Scott-kääntö laitteessa|Machine Preacher Curls|M
+Hauiskääntö vinopenkillä|Incline Dumbbell Curl|K
+Hauiskääntö taljassa|Standing Biceps Cable Curl|L
+Hauiskääntö yläkahvoista|High Cable Curls|L
+Spider curl|Spider Curl|EZ
+Drag curl|Drag Curl|T
+Zottman-kääntö|Zottman Curl|K
+Käänteinen hauiskääntö|Reverse Barbell Curl|T
+#Ojentajat
+Ojentajapunnerrus taljassa|Triceps Pushdown|L
+Ojentajapunnerrus köydellä|Triceps Pushdown - Rope Attachment|L
+Ojentajapunnerrus V-kahvalla|Triceps Pushdown - V-Bar Attachment|L
+Ojentajapunnerrus vastaotteella|Reverse Grip Triceps Pushdown|L
+Ojentaja pään yli köydellä|Triceps Overhead Extension with Rope|L
+Ranskalainen punnerrus (skullcrusher)|EZ-Bar Skullcrusher|EZ
+Ranskalainen punnerrus käsipainoilla|Lying Dumbbell Tricep Extension|K
+Kapea penkkipunnerrus|Close-Grip Barbell Bench Press|T
+Dipit (ojentajat)|Dips - Triceps Version|B|b
+Penkkidipit|Bench Dips|B|b
+Ojentajapotku käsipainolla|Tricep Dumbbell Kickback|K
+Ojentaja pään yli käsipainolla|Standing Dumbbell Triceps Extension|K
+Ojentaja pään yli tangolla|Standing Overhead Barbell Triceps Extension|T
+Kapea punnerrus|Push-Ups - Close Triceps Position|B|b
+JM press|JM Press|T
+Tate press|Tate Press|K
+Ojentajalaite|Machine Triceps Extension|M
+#Jalat
+Takakyykky|Barbell Squat|T
+Etukyykky|Front Barbell Squat|T
+Leveä kyykky|Wide Stance Barbell Squat|T
+Laatikkokyykky|Box Squat|T
+Goblet-kyykky|Goblet Squat|KK
+Kyykky käsipainoilla|Dumbbell Squat|K
+Jalkaprässi|Leg Press|M
+Kapea jalkaprässi|Narrow Stance Leg Press|M
+Hack-kyykky|Hack Squat|M
+Kyykky Smith-laitteessa|Smith Machine Squat|S
+Bulgarialainen askelkyykky|Split Squat with Dumbbells|K
+Askelkyykky käsipainoilla|Dumbbell Lunges|K
+Askelkyykky tangolla|Barbell Lunge|T
+Kävelevä askelkyykky|Barbell Walking Lunge|T
+Taakse askelkyykky|Dumbbell Rear Lunge|K
+Askelnousu penkille|Dumbbell Step Ups|K
+Reiden ojennus|Leg Extensions|M
+Yhden jalan reiden ojennus|Single-Leg Leg Extension|M
+Kehonpainokyykky|Bodyweight Squat|B|b
+Hyppykyykky|Freehand Jump Squat|B|b
+Pistol-kyykky|Kettlebell Pistol Squat|KK|b
+Zercher-kyykky|Zercher Squats|T
+Sissy squat|Weighted Sissy Squat|O
+Overhead-kyykky|Overhead Squat|T
+Lähennys laitteessa|Thigh Adductor|M
+#Takareidet
+Romanialainen maastaveto|Romanian Deadlift|T
+Suorin jaloin maastaveto|Stiff-Legged Barbell Deadlift|T
+Suorin jaloin käsipainoilla|Stiff-Legged Dumbbell Deadlift|K
+Yhden jalan maastaveto|Kettlebell One-Legged Deadlift|KK
+Reiden koukistus maaten|Lying Leg Curls|M
+Reiden koukistus istuen|Seated Leg Curl|M
+Reiden koukistus seisten|Standing Leg Curl|M
+Glute-ham raise|Glute Ham Raise|M|b
+Nordic curl|Natural Glute Ham Raise|B|b
+Reiden koukistus pallolla|Ball Leg Curl|O|b
+#Pakarat
+Lantionnosto tangolla (hip thrust)|Barbell Hip Thrust|T
+Pakarasilta tangolla|Barbell Glute Bridge|T
+Pakarasilta|Butt Lift (Bridge)|B|b
+Yhden jalan pakarasilta|Single Leg Glute Bridge|B|b
+Pakarapotku taljassa|One-Legged Cable Kickback|L
+Pakarapotku|Glute Kickback|B|b
+Loitonnus laitteessa|Thigh Abductor|M
+Pull through taljassa|Pull Through|L
+Kahvakuulaheilautus|One-Arm Kettlebell Swings|KK
+Monster walk|Monster Walk|N|b
+Lantionnosto Smith-laitteessa|Smith Machine Hip Raise|S
+#Pohkeet
+Pohjenousu seisten|Standing Calf Raises|M
+Pohjenousu istuen|Seated Calf Raise|M
+Pohjenousu jalkaprässissä|Calf Press On The Leg Press Machine|M
+Pohjenousu tangolla|Standing Barbell Calf Raise|T
+Pohjenousu käsipainolla|Standing Dumbbell Calf Raise|K
+Aasipohje|Donkey Calf Raises|M
+Pohjenousu Smith-laitteessa|Smith Machine Calf Raise|S
+#Vatsa
+Lankku|Plank|B|t
+Kylkilankku|Side Bridge|B|t
+Vatsarutistus|Crunches|B|b
+Istumaannousu|Sit-Up|B|b
+Roikkuva jalannosto|Hanging Leg Raise|B|b
+Roikkuva polvennosto|Knee/Hip Raise On Parallel Bars|B|b
+Jalannosto penkillä|Flat Bench Lying Leg Raise|B|b
+Taljarutistus polvillaan|Cable Crunch|L
+Vatsarulla|Ab Roller|O|b
+Venäläinen kierto|Russian Twist|B|b
+Dead bug|Dead Bug|B|b
+Pallof press|Pallof Press|L
+Halkaisu taljassa (woodchop)|Standing Cable Wood Chop|L
+Käänteinen rutistus|Reverse Crunch|B|b
+Vatsalaite|Ab Crunch Machine|M
+Kylkitaivutus käsipainolla|Dumbbell Side Bend|K
+Saksipotkut|Flutter Kicks|B|b
+Vinorutistus|Oblique Crunches - On The Floor|B|b
+Linkkuveitsi|Jackknife Sit-Up|B|b
+#Kyynärvarret
+Rannekääntö tangolla|Palms-Up Barbell Wrist Curl Over A Bench|T
+Käänteinen rannekääntö|Palms-Down Wrist Curl Over A Bench|T
+Rannekääntö käsipainoilla|Palms-Up Dumbbell Wrist Curl Over A Bench|K
+Ranneruuvi|Wrist Roller|O
+Maanviljelijän kävely (farmer's walk)|Farmer's Walk|K
+Levypuristus|Plate Pinch|O|t
+#Koko keho
+Rinnalleveto|Power Clean|T
+Riipunnasta rinnalleveto|Hang Clean|T
+Tempaus|Snatch|T
+Rinnalleveto ja työntö|Clean and Jerk|T
+Rinnalleveto ja pystypunnerrus|Clean and Press|T
+Thruster kahvakuulalla|Kettlebell Thruster|KK
+Turkkilainen nousu|Kettlebell Turkish Get-Up (Squat style)|KK
+Kahvakuulan rinnalleveto|One-Arm Kettlebell Clean|KK
+Kahvakuulatempaus|One-Arm Kettlebell Snatch|KK
+Kuntopallon iskut lattiaan|One-Arm Medicine Ball Slam|O
+Köysiheilutus (battle ropes)|Battling Ropes|O|t
+Burpee|Burpee|B|b
+Muscle up|Muscle Up|B|b
+Kelkan työntö|Sled Push|O
+Köysikiipeily|Rope Climb|B|b
+#Kardio
+Juoksumatto|Running, Treadmill|M|c
+Kuntopyörä|Bicycling, Stationary|M|c
+Soutulaite|Rowing, Stationary|M|c
+Crosstrainer|Elliptical Trainer|M|c
+Porraskone|Stairmaster|M|c
+Hyppynaru|Rope Jumping|O|c
+Kävely|Walking, Treadmill|M|c
+Juoksu ulkona|Jogging|B|c
+`;
+const LIB = [], BYID = {};
+function addEx(e) { if (BYID[e.id]) return; LIB.push(e); BYID[e.id] = e; }
+(() => { let g = ''; CUR.trim().split('\n').forEach(l => { l = l.trim(); if (!l) return; if (l[0] === '#') { g = l.slice(1); return; }
+  const [fi, en, eq, t] = l.split('|'); addEx({id: 'c:' + slug(fi), fi, en, g, eq: EQ[eq] || eq, t: t || 'w'}); }); })();
+S.custom.forEach(e => addEx(Object.assign({}, e, {custom: true})));
+
+const IMG = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+const DBURL = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
+const MUS = {abdominals:'vatsa', abductors:'loitontajat', adductors:'lähentäjät', biceps:'hauis', calves:'pohkeet', chest:'rinta', forearms:'kyynärvarret', glutes:'pakarat', hamstrings:'takareidet', lats:'leveä selkälihas', 'lower back':'alaselkä', 'middle back':'keskiselkä', neck:'niska', quadriceps:'etureidet', shoulders:'olkapäät', traps:'epäkäslihas', triceps:'ojentajat'};
+const MUSG = {abdominals:'Vatsa', abductors:'Pakarat', adductors:'Jalat', biceps:'Hauis', calves:'Pohkeet', chest:'Rinta', forearms:'Kyynärvarret', glutes:'Pakarat', hamstrings:'Takareidet', lats:'Selkä', 'lower back':'Selkä', 'middle back':'Selkä', neck:'Selkä', quadriceps:'Jalat', shoulders:'Olkapäät', traps:'Selkä', triceps:'Ojentajat'};
+const EQM = {barbell:'Levytanko', dumbbell:'Käsipainot', cable:'Talja', machine:'Laite', 'body only':'Kehonpaino', kettlebells:'Kahvakuula', bands:'Kuminauha', 'e-z curl bar':'EZ-tanko', 'exercise ball':'Jumppapallo', 'medicine ball':'Kuntopallo', 'foam roll':'Foam roller', other:'Muu'};
+const LVL = {beginner:'Aloittelija', intermediate:'Keskitaso', expert:'Edistynyt'};
+let dbCount = 0, dbLoading = false;
+function applyDB(list) {
+  if (dbCount) return;
+  const byName = {}; list.forEach(d => byName[d.name.toLowerCase()] = d);
+  LIB.forEach(e => { const d = e.en && byName[e.en.toLowerCase()]; if (d) { e.db = d; d._u = 1; } });
+  list.forEach(d => { if (d._u) return;
+    const g = d.category === 'cardio' ? 'Kardio' : d.category === 'stretching' ? 'Liikkuvuus' : (MUSG[(d.primaryMuscles || [])[0]] || 'Koko keho');
+    addEx({id: 'db:' + d.id, fi: d.name, en: d.name, g, eq: EQM[d.equipment] || 'Muu', t: d.category === 'cardio' ? 'c' : d.category === 'stretching' ? 't' : 'w', db: d, ext: true}); });
+  dbCount = list.length;
+}
+function loadDB(force) {
+  if (!force) { try { const c = JSON.parse(localStorage.getItem(DBKEY)); if (c && c.length) { applyDB(c); return Promise.resolve(); } } catch (e) {} }
+  if (!navigator.onLine && !force) return Promise.resolve();
+  dbLoading = true;
+  return fetch(DBURL + '?t=' + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
+    const slim = list.map(d => ({id: d.id, name: d.name, equipment: d.equipment, category: d.category, level: d.level, primaryMuscles: d.primaryMuscles, secondaryMuscles: d.secondaryMuscles, instructions: d.instructions, images: d.images}));
+    try { localStorage.setItem(DBKEY, JSON.stringify(slim)); } catch (e) {}
+    if (force) { location.reload(); return; }
+    applyDB(slim); dbLoading = false; if (view === 'liikkeet') render();
+  }).catch(e => { dbLoading = false; if (force) toast('Liikekannan lataus epäonnistui. Onko verkkoyhteys päällä?', 3500); if (view === 'liikkeet') render(); });
+}
+function exOf(id, it) { return BYID[id] || {id, fi: it ? it.name : id, en: '', g: '', eq: '', t: it ? it.t : 'w'}; }
+const LABELS = {w: ['kg', 'Toistot'], b: ['+kg', 'Toistot'], t: ['kg', 'Sekuntia'], c: ['km', 'Min']};
+function setTxt(s, t) {
+  if (t === 'b') return (has(s.r) ? s.r : '–') + (has(s.w) && s.w ? ' (+' + fmtN(s.w) + ' kg)' : '');
+  if (t === 't') return (has(s.r) ? s.r + ' s' : '–') + (has(s.w) && s.w ? ' · ' + fmtN(s.w) + ' kg' : '');
+  if (t === 'c') return (has(s.w) ? fmtN(s.w) + ' km' : '') + (has(s.w) && has(s.r) ? ' / ' : '') + (has(s.r) ? fmtN(s.r) + ' min' : '');
+  return fmtN(s.w) + ' × ' + (has(s.r) ? s.r : '–');
+}
+
+/* ---------- treenidata ---------- */
+const finished = () => S.workouts.filter(w => w.end).sort((a, b) => b.start - a.start);
+const activeW = () => S.workouts.find(w => w.id === S.active) || null;
+const filled = s => has(s.w) || has(s.r);
+function lastSets(exId, exceptId) {
+  for (const w of finished()) { if (w.id === exceptId) continue; const it = w.items.find(i => i.exId === exId); if (it) return it.sets.filter(filled); }
+  return null;
+}
+function volume(w) { let v = 0; w.items.forEach(it => { if (it.t === 'w' || !it.t) it.sets.forEach(s => { if (has(s.w) && has(s.r)) v += s.w * s.r; }); }); return v; }
+function setCount(w) { return w.items.reduce((a, it) => a + it.sets.filter(filled).length, 0); }
+function defaultName() { const h = new Date().getHours(); return h < 11 ? 'Aamutreeni' : h < 17 ? 'Päivätreeni' : 'Iltatreeni'; }
+function startWorkout(from) {
+  if (activeW()) { if (!confirm('Sinulla on treeni kesken. Lopetetaanko se ja aloitetaan uusi?')) return; finishWorkout(true); }
+  const w = {id: uid(), start: Date.now(), end: null, name: from ? from.name : defaultName(), items: []};
+  if (from) w.items = from.items.map(it => ({exId: it.exId, name: it.name, t: it.t, sets: it.sets.map(() => ({w: '', r: '', done: false}))}));
+  S.workouts.push(w); S.active = w.id; save(); closeSheet(); go('treeni');
+}
+function addToWorkout(exId) {
+  if (!activeW()) { const w = {id: uid(), start: Date.now(), end: null, name: defaultName(), items: []}; S.workouts.push(w); S.active = w.id; }
+  const w = activeW(), e = exOf(exId), prev = lastSets(exId, w.id);
+  const n = prev && prev.length ? prev.length : (e.t === 'c' ? 1 : 3);
+  w.items.push({exId, name: e.fi, t: e.t, sets: Array.from({length: n}, () => ({w: '', r: '', done: false}))});
+  save(); closeSheet(); go('treeni');
+  setTimeout(() => { const cards = document.querySelectorAll('.excard'); const c = cards[cards.length - 1]; if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 50);
+}
+function finishWorkout(silent) {
+  const w = activeW(); if (!w) return;
+  w.items.forEach(it => it.sets = it.sets.filter(filled));
+  w.items = w.items.filter(it => it.sets.length);
+  S.active = null; stopRest();
+  if (!w.items.length) { S.workouts = S.workouts.filter(x => x !== w); save(); if (!silent) { toast('Tyhjä treeni poistettiin'); render(); } return; }
+  if (!w.end) w.end = Date.now();
+  save();
+  if (!silent) { toast('Treeni tallennettu 💪'); go('historia'); openWorkout(w.id); }
+}
+
+/* ---------- näkymät ---------- */
+let view = sessionStorage.getItem('ksa.view') || 'treeni';
+let libQ = '', libG = '', libN = 60, pickQ = '', pickG = '';
+let progEx = null, progM = null;
+const TITLES = {treeni: 'Treeni', historia: 'Historia', kehitys: 'Kehitys', liikkeet: 'Liikepankki', asetukset: 'Asetukset'};
+function go(v) { view = v; sessionStorage.setItem('ksa.view', v); render(); window.scrollTo(0, 0); }
+function render() {
+  $('#title').textContent = TITLES[view];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  $('#main').innerHTML = VIEWS[view]();
+  $('#subtitle').innerHTML = subtitle();
+  if (view === 'liikkeet') renderLibList();
+}
+function subtitle() {
+  const w = activeW();
+  if (view === 'treeni' && w) return 'Kesto <span class="elapsed" id="elapsed">' + clock((Date.now() - w.start) / 1000) + '</span>';
+  if (view === 'liikkeet') return LIB.length + ' liikettä' + (dbLoading ? ' · ladataan lisää…' : '');
+  if (view === 'historia') return finished().length + ' treeniä tallennettu';
+  return new Date().toLocaleDateString('fi-FI', {weekday: 'long', day: 'numeric', month: 'long'});
+}
+const empty = (icon, txt) => `<div class="empty"><span class="ms">${icon}</span>${txt}</div>`;
+const thumb = e => e.db && e.db.images && e.db.images[0] ? `<img loading="lazy" src="${IMG + e.db.images[0]}" alt="">` : `<span class="ms">fitness_center</span>`;
+
+const VIEWS = {
+  treeni() {
+    const w = activeW();
+    if (!w) {
+      const fin = finished(), ws = weekStart(Date.now()), thisWeek = fin.filter(x => x.start >= ws).length;
+      let h = `<div class="stats"><div class="stat"><b>${thisWeek}</b><span>tällä viikolla</span></div><div class="stat"><b>${fin.length}</b><span>treeniä yhteensä</span></div><div class="stat"><b>${fin[0] ? daysAgo(fin[0].start) : '–'}</b><span>edellinen</span></div></div>`;
+      h += `<button class="btn block" data-act="start" style="min-height:56px;font-size:17px"><span class="ms">play_arrow</span>Aloita uusi treeni</button>`;
+      if (S.templates.length) { h += `<h3>Treenipohjat</h3>`; S.templates.forEach(t => h += `<div class="card row"><div class="grow"><b style="color:var(--navy)">${esc(t.name)}</b><div class="small muted">${esc(t.items.map(i => i.name).join(', '))}</div></div><button class="btn sm" data-act="starttpl" data-id="${t.id}">Aloita</button></div>`); }
+      if (fin.length) { h += `<h3>Toista aiempi treeni</h3>`; fin.slice(0, 3).forEach(x => h += `<div class="card row"><div class="grow"><b style="color:var(--navy)">${esc(x.name)}</b><div class="small muted">${fmtDate(x.start)} · ${esc(x.items.map(i => i.name).join(', '))}</div></div><button class="btn sm sec" data-act="repeat" data-id="${x.id}">Toista</button></div>`); }
+      else h += `<div class="card small muted" style="margin-top:12px;line-height:1.5"><b style="color:var(--navy)">Näin pääset alkuun:</b><br>1. Aloita treeni ja lisää liikkeet liikepankista.<br>2. Kirjaa jokaiseen sarjaan paino ja toistot ja kuittaa sarja ✓-napista. Lepoajastin käynnistyy automaattisesti.<br>3. Lopeta treeni, niin se tallentuu historiaan ja kehitysseurantaan.<br>Seuraavalla kerralla näet edellisen kerran tulokset valmiina harmaalla.</div>`;
+      return h;
+    }
+    let h = `<div class="card"><input class="wk-name" data-f="wname" value="${esc(w.name)}" aria-label="Treenin nimi"><div class="small muted" style="margin-top:6px">Aloitettu ${new Date(w.start).toLocaleTimeString('fi-FI', {hour: '2-digit', minute: '2-digit'})}${w.end ? ' · muokkaat tallennettua treeniä' : ''}</div></div>`;
+    if (!w.items.length) h += empty('add_circle', 'Lisää ensimmäinen liike alta.');
+    w.items.forEach((it, i) => {
+      const e = exOf(it.exId, it), L = LABELS[it.t] || LABELS.w, prev = lastSets(it.exId, w.id);
+      h += `<div class="card excard"><div class="ex-head"><button class="ex-title" data-act="exinfo" data-id="${esc(it.exId)}">${esc(it.name)}</button><button class="iconbtn" data-act="exmenu" data-i="${i}" aria-label="Liikkeen valikko"><span class="ms">more_vert</span></button></div>`;
+      h += `<div class="prev">${prev && prev.length ? 'Edellinen: ' + prev.map(s => setTxt(s, it.t)).join(' · ') : 'Ei aiempia kirjauksia'}</div>`;
+      h += `<div class="sg h"><span>#</span><span>${L[0]}</span><span>${L[1]}</span><span></span><span></span></div>`;
+      it.sets.forEach((s, j) => {
+        const ph = phFor(it, j, prev);
+        h += `<div class="sg${s.done ? ' done' : ''}"><span class="n">${j + 1}</span>
+          <input inputmode="decimal" enterkeyhint="next" data-f="w" data-i="${i}" data-s="${j}" value="${has(s.w) ? String(s.w).replace('.', ',') : ''}" placeholder="${has(ph.w) ? String(ph.w).replace('.', ',') : (it.t === 'b' ? '0' : '')}" aria-label="${L[0]}">
+          <input inputmode="decimal" enterkeyhint="done" data-f="r" data-i="${i}" data-s="${j}" value="${has(s.r) ? String(s.r).replace('.', ',') : ''}" placeholder="${has(ph.r) ? String(ph.r).replace('.', ',') : ''}" aria-label="${L[1]}">
+          <button class="chk" data-act="done" data-i="${i}" data-s="${j}" aria-label="Kuittaa sarja"><span class="ms">check</span></button>
+          <button class="rm" data-act="rmset" data-i="${i}" data-s="${j}" aria-label="Poista sarja"><span class="ms">close</span></button></div>`;
+      });
+      h += `<button class="btn ghost sm" data-act="addset" data-i="${i}"><span class="ms">add</span>Sarja</button></div>`;
+    });
+    h += `<button class="btn block sec" data-act="pick" style="margin:4px 0 10px"><span class="ms">add</span>Lisää liike</button>`;
+    h += `<div class="btns"><button class="btn" data-act="finish"><span class="ms">flag</span>Lopeta treeni</button><button class="btn danger" data-act="discard">Hylkää</button></div>`;
+    return h;
+  },
+  historia() {
+    const fin = finished(); if (!fin.length) return empty('calendar_month', 'Ei vielä tallennettuja treenejä.');
+    let h = '', m = '';
+    fin.forEach(w => {
+      const mm = new Date(w.start).toLocaleDateString('fi-FI', {month: 'long', year: 'numeric'});
+      if (mm !== m) { m = mm; h += `<div class="month">${mm}</div>`; }
+      const v = volume(w);
+      h += `<button class="wk" data-act="openwk" data-id="${w.id}"><b>${esc(w.name)}</b><div class="meta">${fmtDate(w.start)} · ${fmtDur(w.end - w.start)} · ${w.items.length} liikettä · ${setCount(w)} sarjaa${v ? ' · ' + fmtBig(v) + ' kg' : ''}</div><div class="meta">${esc(w.items.map(i => i.name).join(', '))}</div></button>`;
+    });
+    return h;
+  },
+  kehitys() {
+    const fin = finished();
+    let h = `<h2>Treenit viikoittain</h2><div class="card">${weekChart(fin)}</div>`;
+    const counts = {}; fin.forEach(w => w.items.forEach(it => { counts[it.exId] = (counts[it.exId] || 0) + 1; }));
+    const exs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    h += `<h2 style="margin-top:18px">Liikkeen kehitys</h2>`;
+    if (!exs.length) h += `<div class="card">${empty('monitoring', 'Kun olet tallentanut treenejä, näet täällä painojen ja toistojen kehityksen.')}</div>`;
+    else {
+      if (!progEx || !counts[progEx]) progEx = exs[0];
+      const names = {}; fin.forEach(w => w.items.forEach(it => names[it.exId] = names[it.exId] || it.name));
+      const t = (fin.find(w => w.items.some(i => i.exId === progEx)).items.find(i => i.exId === progEx).t) || 'w';
+      const MS = METRICS[t] || METRICS.w; if (!progM || !MS[progM]) progM = Object.keys(MS)[0];
+      const hist = exHistory(progEx);
+      const pts = hist.map(x => ({x: x.t, y: MS[progM].f(x.sets)})).filter(p => p.y != null && isFinite(p.y));
+      h += `<div class="card"><select class="f" id="progSel">${exs.map(id => `<option value="${esc(id)}"${id === progEx ? ' selected' : ''}>${esc(names[id])} (${counts[id]})</option>`).join('')}</select>
+        <div class="metrics">${Object.keys(MS).map(k => `<button class="chip${k === progM ? ' on' : ''}" data-act="metric" data-m="${k}">${MS[k].n}</button>`).join('')}</div>
+        ${lineChart(pts, MS[progM].u)}<div class="small muted">${MS[progM].d || ''}</div></div>`;
+      h += `<div class="card"><b style="color:var(--navy)">Ennätykset</b>${records(hist, t)}</div>`;
+      h += `<div class="card"><b style="color:var(--navy)">Viimeisimmät kerrat</b>${hist.slice(-5).reverse().map(x => `<div class="pr"><span class="muted">${fmtDM(x.t)}</span><span style="text-align:right">${x.sets.map(s => setTxt(s, t)).join(' · ')}</span></div>`).join('')}</div>`;
+    }
+    h += `<h2 style="margin-top:18px">Kehonpaino</h2><div class="card"><div class="row"><input class="f grow" id="bwIn" inputmode="decimal" placeholder="esim. 82,5"><button class="btn" data-act="addbw">Lisää</button></div>`;
+    const bw = S.bw.slice().sort((a, b) => a.t - b.t);
+    if (bw.length) h += `<div style="margin-top:10px">${lineChart(bw.map(b => ({x: b.t, y: b.kg})), 'kg')}</div>` + bw.slice(-5).reverse().map(b => `<div class="pr"><span class="muted">${fmtDate(b.t)}</span><span><b>${fmtN(b.kg)} kg</b> <button class="iconbtn" style="height:24px" data-act="rmbw" data-t="${b.t}" aria-label="Poista"><span class="ms" style="font-size:18px">close</span></button></span></div>`).join('');
+    return h + '</div>';
+  },
+  liikkeet() {
+    return `<div class="search"><span class="ms">search</span><input class="f" id="libq" type="search" placeholder="Hae liikettä (suomeksi tai englanniksi)" value="${esc(libQ)}" autocomplete="off"></div>
+      <div class="chips">${chipsHTML(libG, 'libg')}</div>
+      <div id="liblist"></div>
+      <button class="btn block sec" data-act="newex" style="margin-top:10px"><span class="ms">add</span>Luo oma liike</button>`;
+  },
+  asetukset() {
+    const s = S.settings;
+    let h = `<h2>Lepoajastin</h2><div class="card"><label class="l" for="restSel">Lepoaika sarjojen välillä</label><select class="f" id="restSel">${[30, 45, 60, 90, 120, 150, 180, 240, 300].map(v => `<option value="${v}"${v === s.rest ? ' selected' : ''}>${clock(v)} min</option>`).join('')}</select>
+      <label class="switch"><span>Käynnistä automaattisesti, kun kuittaat sarjan</span><input type="checkbox" id="autoRest"${s.autoRest ? ' checked' : ''}></label>
+      <label class="switch"><span>Äänimerkki ja värinä levon päättyessä</span><input type="checkbox" id="sound"${s.sound ? ' checked' : ''}></label></div>`;
+    h += `<h2>Treenipohjat</h2><div class="card">${S.templates.length ? S.templates.map(t => `<div class="pr"><span>${esc(t.name)} <span class="muted small">· ${t.items.length} liikettä</span></span><button class="btn danger sm" data-act="rmtpl" data-id="${t.id}">Poista</button></div>`).join('') : '<div class="small muted">Tallenna pohja historian treenistä: avaa treeni ja valitse ”Tallenna pohjaksi”.</div>'}</div>`;
+    h += `<h2>Varmuuskopio</h2><div class="card small muted" style="line-height:1.45">Tiedot tallentuvat vain tähän puhelimeen ja selaimeen. Ota välillä varmuuskopio, jotta tiedot eivät katoa, jos selaimen tiedot tyhjennetään tai vaihdat puhelinta.<div class="btns" style="margin-top:10px"><button class="btn sec" data-act="export"><span class="ms">download</span>Vie tiedosto</button><button class="btn sec" data-act="import"><span class="ms">upload</span>Tuo tiedosto</button></div></div>`;
+    h += `<h2>Liikepankki</h2><div class="card small muted" style="line-height:1.45">${LIB.length} liikettä. Suomenkielisiä perusliikkeitä on ${LIB.filter(e => e.id.startsWith('c:')).length}, omia ${S.custom.length}${dbCount ? ' ja avoimesta Free Exercise DB -kannasta (yuhonas/free-exercise-db, public domain) ' + dbCount + ' kuvallista liikettä englanniksi' : '. Laajaa liikekantaa ei ole vielä ladattu (vaatii verkkoyhteyden)'}.<div class="btns" style="margin-top:10px"><button class="btn sec" data-act="reloaddb"><span class="ms">refresh</span>Lataa liikekanta uudelleen</button></div></div>`;
+    h += `<h2>Asenna puhelimeen</h2><div class="card small" style="line-height:1.5"><b>iPhone (Safari):</b> Jaa-painike → Lisää Koti-valikkoon.<br><b>Android (Chrome):</b> valikko ⋮ → Lisää aloitusnäytölle / Asenna sovellus.<br><span class="muted">Sovellus toimii asennuksen jälkeen myös ilman verkkoyhteyttä.</span></div>`;
+    h += `<h2>Tietojen poisto</h2><div class="card"><button class="btn danger block" data-act="wipe">Poista kaikki treenitiedot</button></div>`;
+    return h;
+  }
+};
+function daysAgo(t) { const d = Math.floor((weekDay0(Date.now()) - weekDay0(t)) / 86400000); return d <= 0 ? 'tänään' : d === 1 ? 'eilen' : d + ' pv'; }
+function weekDay0(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function weekStart(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getTime(); }
+function phFor(it, j, prev) {
+  if (prev && prev[j]) return prev[j];
+  for (let k = j - 1; k >= 0; k--) { const s = it.sets[k]; if (filled(s)) return s; }
+  if (prev && prev.length) return prev[prev.length - 1];
+  return {w: '', r: ''};
+}
+function chipsHTML(sel, act) { return [`<button class="chip${!sel ? ' on' : ''}" data-act="${act}" data-g="">Kaikki</button>`].concat(GROUPS.map(g => `<button class="chip${sel === g ? ' on' : ''}" data-act="${act}" data-g="${g}">${g}</button>`)).concat(S.custom.length ? [`<button class="chip${sel === '*oma' ? ' on' : ''}" data-act="${act}" data-g="*oma">Omat</button>`] : []).join(''); }
+function filterLib(q, g) {
+  const nq = norm(q).trim(), words = nq.split(/\s+/).filter(Boolean);
+  let r = LIB.filter(e => (!g || (g === '*oma' ? e.custom : e.g === g)) && (!words.length || words.every(w => norm(e.fi + ' ' + e.en + ' ' + e.eq).includes(w))));
+  const rank = e => e.custom ? 0 : e.ext ? 2 : 1;
+  return r.sort((a, b) => rank(a) - rank(b) || (words.length ? (norm(a.fi).startsWith(words[0]) ? 0 : 1) - (norm(b.fi).startsWith(words[0]) ? 0 : 1) : 0) || a.fi.localeCompare(b.fi, 'fi'));
+}
+function rowHTML(e, act) { return `<div class="ex-row" data-act="${act}" data-id="${esc(e.id)}"><div class="thumb">${thumb(e)}</div><div class="ex-txt"><b>${esc(e.fi)}</b><small>${esc(e.g)}${e.eq ? ' · ' + esc(e.eq) : ''}${e.custom ? ' · oma' : ''}</small></div>${act === 'pickex' ? `<button class="iconbtn" data-act="exinfo" data-id="${esc(e.id)}" aria-label="Liikkeen tiedot"><span class="ms">info</span></button>` : `<span class="ms" style="color:var(--n50)">chevron_right</span>`}</div>`; }
+function renderLibList() {
+  const el = $('#liblist'); if (!el) return;
+  const r = filterLib(libQ, libG);
+  el.innerHTML = (r.length ? `<div class="list">${r.slice(0, libN).map(e => rowHTML(e, 'exinfo')).join('')}</div>` : empty('search_off', 'Ei hakutuloksia. Voit luoda oman liikkeen.'))
+    + (r.length > libN ? `<button class="btn ghost block" data-act="more">Näytä lisää (${r.length - libN} jäljellä)</button>` : '')
+    + (!dbCount ? `<div class="small muted" style="margin:10px 2px">${dbLoading ? 'Ladataan laajaa liikekantaa (880 liikettä kuvineen)…' : 'Laaja liikekanta (880 liikettä kuvineen) latautuu, kun verkkoyhteys on päällä.'}</div>` : '');
+}
+function renderPickList() {
+  const el = $('#picklist'); if (!el) return;
+  let h = '';
+  if (!pickQ && !pickG) {
+    const seen = new Set(), recent = [];
+    finished().forEach(w => w.items.forEach(it => { if (!seen.has(it.exId) && recent.length < 8) { seen.add(it.exId); recent.push(exOf(it.exId, it)); } }));
+    if (recent.length) h += `<h3 style="margin-top:4px">Viimeksi tehdyt</h3><div class="list">${recent.map(e => rowHTML(e, 'pickex')).join('')}</div><h3>Kaikki liikkeet</h3>`;
+  }
+  const r = filterLib(pickQ, pickG);
+  h += r.length ? `<div class="list">${r.slice(0, 80).map(e => rowHTML(e, 'pickex')).join('')}</div>` : empty('search_off', 'Ei hakutuloksia.');
+  if (r.length > 80) h += `<div class="small muted" style="margin:8px 2px">Näytetään 80 / ${r.length}. Tarkenna hakua.</div>`;
+  el.innerHTML = h;
+}
+
+/* ---------- kehitys ---------- */
+const e1rm = s => s.r <= 1 ? s.w : s.w * (1 + s.r / 30);
+const ws = sets => sets.filter(s => has(s.w) && has(s.r) && s.w > 0 && s.r > 0);
+const mx = a => a.length ? Math.max(...a) : null;
+const METRICS = {
+  w: {e1rm: {n: 'Arvioitu 1RM', u: 'kg', d: 'Arvioitu yhden toiston maksimi (Epleyn kaava) parhaasta sarjasta.', f: s => mx(ws(s).map(e1rm))},
+      max: {n: 'Maksimipaino', u: 'kg', f: s => mx(ws(s).map(x => x.w))},
+      vol: {n: 'Volyymi', u: 'kg', d: 'Paino × toistot yhteensä.', f: s => { const a = ws(s); return a.length ? a.reduce((t, x) => t + x.w * x.r, 0) : null; }},
+      reps: {n: 'Toistot', u: '', d: 'Toistot yhteensä.', f: s => { const a = s.filter(x => has(x.r)); return a.length ? a.reduce((t, x) => t + x.r, 0) : null; }}},
+  b: {reps: {n: 'Maks. toistot', u: '', f: s => mx(s.filter(x => has(x.r)).map(x => x.r))},
+      tot: {n: 'Toistot yht.', u: '', f: s => { const a = s.filter(x => has(x.r)); return a.length ? a.reduce((t, x) => t + x.r, 0) : null; }},
+      add: {n: 'Lisäpaino', u: 'kg', f: s => mx(s.filter(x => has(x.w)).map(x => x.w))}},
+  t: {time: {n: 'Pisin aika', u: 's', f: s => mx(s.filter(x => has(x.r)).map(x => x.r))},
+      tot: {n: 'Aika yht.', u: 's', f: s => { const a = s.filter(x => has(x.r)); return a.length ? a.reduce((t, x) => t + x.r, 0) : null; }}},
+  c: {km: {n: 'Matka', u: 'km', f: s => { const a = s.filter(x => has(x.w)); return a.length ? a.reduce((t, x) => t + x.w, 0) : null; }},
+      min: {n: 'Aika', u: 'min', f: s => { const a = s.filter(x => has(x.r)); return a.length ? a.reduce((t, x) => t + x.r, 0) : null; }},
+      pace: {n: 'Vauhti', u: 'km/h', f: s => { const km = s.reduce((t, x) => t + (num(x.w) || 0), 0), m = s.reduce((t, x) => t + (num(x.r) || 0), 0); return km && m ? km / (m / 60) : null; }}}
+};
+function exHistory(exId) {
+  return finished().slice().reverse().filter(w => w.items.some(i => i.exId === exId)).map(w => ({t: w.start, id: w.id, sets: w.items.filter(i => i.exId === exId).flatMap(i => i.sets).filter(filled)}));
+}
+function records(hist, t) {
+  const rows = []; let best = null;
+  const MS = METRICS[t] || METRICS.w;
+  Object.keys(MS).forEach(k => { let b = null; hist.forEach(x => { const v = MS[k].f(x.sets); if (v != null && (!b || v > b.v)) b = {v, t: x.t}; }); if (b) rows.push(`<div class="pr"><span>${MS[k].n}</span><span><b>${fmtN(b.v)} ${MS[k].u}</b> <span class="muted small">${fmtDM(b.t)}</span></span></div>`); });
+  if (t === 'w') { hist.forEach(x => ws(x.sets).forEach(s => { if (!best || s.w > best.w || (s.w === best.w && s.r > best.r)) best = {w: s.w, r: s.r, t: x.t}; }));
+    if (best) rows.push(`<div class="pr"><span>Raskain sarja</span><span><b>${fmtN(best.w)} kg × ${best.r}</b> <span class="muted small">${fmtDM(best.t)}</span></span></div>`); }
+  rows.push(`<div class="pr"><span>Kertoja</span><b>${hist.length}</b></div>`);
+  return rows.join('');
+}
+function lineChart(pts, unit) {
+  if (!pts.length) return empty('show_chart', 'Ei vielä dataa.');
+  const W = 340, H = 180, pl = 40, pr = 14, pt = 14, pb = 26;
+  let x0 = pts[0].x, x1 = pts[pts.length - 1].x; if (x0 === x1) { x0 -= 86400000; x1 += 86400000; }
+  const ys = pts.map(p => p.y); let y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = (y1 - y0) * 0.15 || Math.max(1, y1 * 0.1); y0 = Math.max(0, y0 - pad); y1 += pad;
+  const X = x => pl + (x - x0) / (x1 - x0) * (W - pl - pr), Y = y => pt + (1 - (y - y0) / (y1 - y0)) * (H - pt - pb);
+  let g = '';
+  for (let i = 0; i <= 3; i++) { const v = y0 + (y1 - y0) * i / 3, y = Y(v); g += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#2A313A"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#8E99A6">${fmtN(v >= 100 ? Math.round(v) : v)}</text>`; }
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(' ');
+  const last = pts[pts.length - 1];
+  const dots = pts.length <= 40 ? pts.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.5" fill="#B8F04A"/>`).join('') : '';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kehityskaavio">${g}<path d="${d}" fill="none" stroke="#B8F04A" stroke-width="2.5" stroke-linejoin="round"/>${dots}
+    <circle cx="${X(last.x)}" cy="${Y(last.y)}" r="5" fill="#5AB0FF"/>
+    <text x="${pl}" y="${H - 6}" font-size="11" fill="#8E99A6">${fmtDM(pts[0].x)}</text><text x="${W - pr}" y="${H - 6}" font-size="11" fill="#8E99A6" text-anchor="end">${fmtDM(last.x)}</text></svg>
+    <div class="small" style="margin-top:2px">Viimeisin: <b style="color:var(--navy)">${fmtN(last.y)} ${unit}</b>${pts.length > 1 ? ` · muutos alusta ${(last.y - pts[0].y >= 0 ? '+' : '') + fmtN(last.y - pts[0].y)} ${unit}` : ''}</div>`;
+}
+function weekChart(fin) {
+  const N = 12, now = weekStart(Date.now()), wk = 7 * 86400000, c = Array(N).fill(0);
+  fin.forEach(w => { const i = N - 1 - Math.round((now - weekStart(w.start)) / wk); if (i >= 0 && i < N) c[i]++; });
+  const W = 340, H = 130, pb = 22, pt = 14, m = Math.max(3, ...c), bw = (W - 10) / N;
+  let s = '';
+  c.forEach((v, i) => { const h = (H - pb - pt) * v / m, x = 5 + i * bw;
+    s += `<rect x="${x + 4}" y="${H - pb - h}" width="${bw - 8}" height="${Math.max(h, v ? 0 : 2)}" fill="${i === N - 1 ? '#5AB0FF' : v ? '#B8F04A' : '#2A313A'}"/>`;
+    if (v) s += `<text x="${x + bw / 2}" y="${H - pb - h - 4}" font-size="11" text-anchor="middle" fill="#EEF1F4">${v}</text>`;
+    if (i % 3 === 2 || i === N - 1) s += `<text x="${x + bw / 2}" y="${H - 6}" font-size="10.5" text-anchor="middle" fill="#8E99A6">${i === N - 1 ? 'tämä vk' : fmtDM(now - (N - 1 - i) * wk)}</text>`; });
+  const tot = c.reduce((a, b) => a + b, 0);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Treenit viikoittain">${s}</svg><div class="small muted">12 viikossa ${tot} treeniä · keskimäärin ${fmtN(tot / N)} / vk</div>`;
+}
+
+/* ---------- alapaneeli (sheet) ---------- */
+let sheetOpen = false, animT = null;
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; $('#sheet').scrollTop = 0; document.body.style.overflow = 'hidden'; if (!sheetOpen) history.pushState({sheet: 1}, ''); sheetOpen = true; }
+function closeSheet(fromPop) { if (!sheetOpen) return; sheetOpen = false; clearInterval(animT); $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; document.body.style.overflow = ''; if (fromPop !== true) history.back(); }
+window.addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); });
+const sheetHead = t => `<div class="sheet-h"><h2>${t}</h2><button class="iconbtn" data-act="close" aria-label="Sulje"><span class="ms">close</span></button></div>`;
+
+function openPicker() {
+  pickQ = ''; pickG = '';
+  openSheet(sheetHead('Lisää liike') + `<div class="search"><span class="ms">search</span><input class="f" id="pickq" type="search" placeholder="Hae liikettä" autocomplete="off"></div><div class="chips" id="pickchips">${chipsHTML('', 'pickg')}</div><div id="picklist"></div><button class="btn block sec" data-act="newex" style="margin-top:10px"><span class="ms">add</span>Luo oma liike</button>`);
+  renderPickList();
+}
+function openExercise(id) {
+  const e = BYID[id] || exOf(id); const d = e.db;
+  const q = e.en || e.fi;
+  const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + (e.en ? ' exercise proper form' : ' liike tekniikka'));
+  const gif = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q + (e.en ? ' exercise gif' : ' liike'));
+  let h = sheetHead(esc(e.fi));
+  if (d && d.images && d.images.length) h += `<div class="anim"><img id="animImg" src="${IMG + d.images[0]}" alt="${esc(e.fi)}"></div>`;
+  if (e.en && e.en !== e.fi) h += `<div class="muted small" style="margin:-4px 0 8px">${esc(e.en)}</div>`;
+  h += `<div>${e.g ? `<span class="tag">${esc(e.g)}</span>` : ''}${e.eq ? `<span class="tag">${esc(e.eq)}</span>` : ''}${d && d.level ? `<span class="tag">${LVL[d.level] || d.level}</span>` : ''}${e.custom ? '<span class="tag">Oma liike</span>' : ''}</div>`;
+  h += `<div class="btns" style="margin:10px 0"><a class="btn" href="${yt}" target="_blank" rel="noopener"><span class="ms">smart_display</span>Katso video</a><a class="btn sec" href="${gif}" target="_blank" rel="noopener"><span class="ms">gif_box</span>Hae GIF</a></div>`;
+  h += `<button class="btn block sec" data-act="addex" data-id="${esc(e.id)}"><span class="ms">add</span>${activeW() ? 'Lisää käynnissä olevaan treeniin' : 'Aloita treeni tällä liikkeellä'}</button>`;
+  if (d) {
+    const pm = (d.primaryMuscles || []).map(m => MUS[m] || m), sm = (d.secondaryMuscles || []).map(m => MUS[m] || m);
+    if (pm.length) h += `<div class="card" style="margin-top:12px"><div class="small"><b>Päälihakset:</b> ${esc(pm.join(', '))}${sm.length ? `<br><b>Avustavat:</b> ${esc(sm.join(', '))}` : ''}</div></div>`;
+    if (d.instructions && d.instructions.length) h += `<div class="card"><b style="color:var(--navy)">Suoritusohje</b> <span class="small muted">(englanniksi, Free Exercise DB)</span><ol class="instr small">${d.instructions.map(i => `<li>${esc(i)}</li>`).join('')}</ol></div>`;
+  } else if (!e.custom) h += `<div class="small muted" style="margin:12px 2px">Kuvaa ja kirjallista ohjetta ei ole tälle liikkeelle${dbCount ? '' : ' (laaja liikekanta ei ole vielä latautunut)'}. Katso suoritus videosta.</div>`;
+  const hist = exHistory(e.id);
+  if (hist.length) { const t = e.t || 'w'; h += `<div class="card" style="margin-top:12px"><b style="color:var(--navy)">Omat tulokset</b>${records(hist, t)}<div class="pr"><span class="muted">Viimeksi ${fmtDM(hist[hist.length - 1].t)}</span><span>${hist[hist.length - 1].sets.map(s => setTxt(s, t)).join(' · ')}</span></div><button class="btn ghost sm" data-act="showprog" data-id="${esc(e.id)}">Näytä kehitys <span class="ms">chevron_right</span></button></div>`; }
+  if (e.custom) h += `<button class="btn danger block" data-act="rmcustom" data-id="${esc(e.id)}" style="margin-top:12px">Poista oma liike</button>`;
+  openSheet(h);
+  clearInterval(animT);
+  if (d && d.images && d.images.length > 1) { let k = 0; animT = setInterval(() => { const im = $('#animImg'); if (!im) return clearInterval(animT); k = (k + 1) % d.images.length; im.src = IMG + d.images[k]; }, 1000); }
+}
+function openNewEx(prefill) {
+  openSheet(sheetHead('Uusi oma liike') + `<div class="card"><label class="l">Nimi</label><input class="f" id="nxName" value="${esc(prefill || '')}" placeholder="esim. Kapea soutu laitteessa">
+    <label class="l">Englanninkielinen nimi (valinnainen, parantaa videohakua)</label><input class="f" id="nxEn" placeholder="esim. Machine row">
+    <label class="l">Lihasryhmä</label><select class="f" id="nxG">${GROUPS.map(g => `<option>${g}</option>`).join('')}</select>
+    <label class="l">Väline</label><select class="f" id="nxEq">${Object.values(EQ).map(v => `<option>${v}</option>`).join('')}</select>
+    <label class="l">Kirjaustapa</label><select class="f" id="nxT"><option value="w">Paino ja toistot</option><option value="b">Kehonpaino: toistot (+ lisäpaino)</option><option value="t">Aika (sekuntia)</option><option value="c">Kardio: matka ja aika</option></select>
+    <button class="btn block" data-act="savenewex" style="margin-top:14px">Tallenna liike</button></div>`);
+  setTimeout(() => $('#nxName') && $('#nxName').focus(), 100);
+}
+function openWorkout(id) {
+  const w = S.workouts.find(x => x.id === id); if (!w) return;
+  let h = sheetHead(esc(w.name)) + `<div class="small muted" style="margin-bottom:10px">${fmtDate(w.start)} klo ${new Date(w.start).toLocaleTimeString('fi-FI', {hour: '2-digit', minute: '2-digit'})} · ${fmtDur(w.end - w.start)}${volume(w) ? ' · ' + fmtBig(volume(w)) + ' kg volyymi' : ''}</div>`;
+  w.items.forEach(it => { h += `<div class="card"><button class="ex-title" style="padding:0 0 6px" data-act="exinfo" data-id="${esc(it.exId)}">${esc(it.name)}</button><table class="sets">${it.sets.map((s, j) => `<tr><td>${j + 1}.</td><td>${setTxt(s, it.t)}</td></tr>`).join('')}</table></div>`; });
+  h += `<div class="btns" style="margin-top:6px"><button class="btn" data-act="repeat" data-id="${w.id}"><span class="ms">replay</span>Toista</button><button class="btn sec" data-act="savetpl" data-id="${w.id}"><span class="ms">bookmark_add</span>Tallenna pohjaksi</button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn sec" data-act="editwk" data-id="${w.id}"><span class="ms">edit</span>Muokkaa</button><button class="btn danger" data-act="rmwk" data-id="${w.id}">Poista</button></div>`;
+  openSheet(h);
+}
+function openExMenu(i) {
+  const w = activeW(), it = w.items[i];
+  openSheet(sheetHead(esc(it.name)) + `<div class="list">
+    <div class="ex-row" data-act="exinfo" data-id="${esc(it.exId)}"><span class="ms">info</span><div class="ex-txt"><b>Liikkeen tiedot ja video</b></div></div>
+    ${i > 0 ? `<div class="ex-row" data-act="mv" data-i="${i}" data-d="-1"><span class="ms">arrow_upward</span><div class="ex-txt"><b>Siirrä ylöspäin</b></div></div>` : ''}
+    ${i < w.items.length - 1 ? `<div class="ex-row" data-act="mv" data-i="${i}" data-d="1"><span class="ms">arrow_downward</span><div class="ex-txt"><b>Siirrä alaspäin</b></div></div>` : ''}
+    <div class="ex-row" data-act="rmex" data-i="${i}" style="color:var(--red)"><span class="ms">delete</span><div class="ex-txt"><b>Poista liike treenistä</b></div></div></div>`);
+}
+
+/* ---------- lepoajastin ---------- */
+const rest = {end: 0, total: 0, h: null};
+let AC = null;
+function unlockAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function beep() { if (!S.settings.sound) return; try { unlockAudio(); [0, 0.35].forEach(dt => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.connect(g); g.connect(AC.destination); const t0 = AC.currentTime + dt; g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.3); o.start(t0); o.stop(t0 + 0.3); }); } catch (e) {} if (navigator.vibrate) navigator.vibrate([300, 150, 300]); }
+function startRest(sec) { rest.total = sec; rest.end = Date.now() + sec * 1000; $('#rest').hidden = false; clearInterval(rest.h); rest.h = setInterval(tickRest, 250); tickRest(); }
+function tickRest() { const left = (rest.end - Date.now()) / 1000; if (left <= 0) { stopRest(); beep(); toast('Lepo ohi – seuraava sarja!'); return; } $('#restT').textContent = clock(Math.ceil(left)); $('#restP').style.width = Math.min(100, 100 * (1 - left / rest.total)) + '%'; }
+function stopRest() { clearInterval(rest.h); rest.h = null; $('#rest').hidden = true; }
+
+/* ---------- toiminnot ---------- */
+const ACT = {
+  tab: d => { closeSheet(); go(d.v); },
+  close: () => closeSheet(),
+  start: () => startWorkout(),
+  starttpl: d => startWorkout(S.templates.find(t => t.id === d.id)),
+  repeat: d => { const w = S.workouts.find(x => x.id === d.id); startWorkout({name: w.name, items: w.items}); },
+  pick: () => openPicker(),
+  pickex: d => addToWorkout(d.id),
+  addex: d => addToWorkout(d.id),
+  exinfo: d => openExercise(d.id),
+  exmenu: d => openExMenu(+d.i),
+  mv: d => { const w = activeW(), i = +d.i, j = i + +d.d; [w.items[i], w.items[j]] = [w.items[j], w.items[i]]; save(); closeSheet(); render(); },
+  rmex: d => { const w = activeW(); if (!confirm('Poistetaanko ' + w.items[+d.i].name + ' tästä treenistä?')) return; w.items.splice(+d.i, 1); save(); closeSheet(); render(); },
+  addset: d => { const it = activeW().items[+d.i]; it.sets.push({w: '', r: '', done: false}); save(); render(); },
+  rmset: d => { const it = activeW().items[+d.i]; it.sets.splice(+d.s, 1); save(); render(); },
+  done: d => {
+    const w = activeW(), it = w.items[+d.i], s = it.sets[+d.s];
+    if (!s.done) { const ph = phFor(it, +d.s, lastSets(it.exId, w.id));
+      if (!has(s.w) && has(ph.w)) s.w = ph.w; if (!has(s.r) && has(ph.r)) s.r = ph.r; if (it.t === 'b' && !has(s.w)) s.w = 0;
+      if (!filled(s)) { toast('Kirjaa ensin ' + (LABELS[it.t] || LABELS.w)[1].toLowerCase()); return; }
+      s.done = true; if (S.settings.autoRest && it.t !== 'c') startRest(S.settings.rest);
+    } else s.done = false;
+    save(); render();
+  },
+  finish: () => { const w = activeW(); const undone = w.items.reduce((a, it) => a + it.sets.filter(s => !filled(s)).length, 0); if (undone && !confirm('Tyhjät sarjat (' + undone + ') poistetaan. Lopetetaanko treeni?')) return; finishWorkout(); },
+  discard: () => { if (!confirm('Hylätäänkö treeni? Kirjauksia ei tallenneta.')) return; const w = activeW(); S.workouts = S.workouts.filter(x => x !== w); S.active = null; stopRest(); save(); render(); },
+  openwk: d => openWorkout(d.id),
+  rmwk: d => { if (!confirm('Poistetaanko treeni pysyvästi?')) return; S.workouts = S.workouts.filter(x => x.id !== d.id); save(); closeSheet(); render(); },
+  editwk: d => { if (activeW()) { toast('Lopeta ensin käynnissä oleva treeni'); return; } S.active = d.id; save(); closeSheet(); go('treeni'); },
+  savetpl: d => { const w = S.workouts.find(x => x.id === d.id); const n = prompt('Pohjan nimi', w.name); if (!n) return; S.templates.push({id: uid(), name: n.trim(), items: w.items.map(it => ({exId: it.exId, name: it.name, t: it.t, sets: it.sets.map(() => ({w: '', r: ''}))}))}); save(); toast('Pohja tallennettu'); },
+  rmtpl: d => { if (!confirm('Poistetaanko pohja?')) return; S.templates = S.templates.filter(t => t.id !== d.id); save(); render(); },
+  libg: d => { libG = d.g; libN = 60; document.querySelectorAll('[data-act=libg]').forEach(b => b.classList.toggle('on', b.dataset.g === libG)); renderLibList(); },
+  pickg: d => { pickG = d.g; document.querySelectorAll('[data-act=pickg]').forEach(b => b.classList.toggle('on', b.dataset.g === pickG)); renderPickList(); },
+  more: () => { libN += 100; renderLibList(); },
+  newex: () => openNewEx(view === 'liikkeet' && !sheetOpen ? libQ : pickQ),
+  savenewex: () => {
+    const fi = $('#nxName').value.trim(); if (!fi) { toast('Anna liikkeelle nimi'); return; }
+    const e = {id: 'u:' + uid(), fi, en: $('#nxEn').value.trim(), g: $('#nxG').value, eq: $('#nxEq').value, t: $('#nxT').value};
+    S.custom.push(e); addEx(Object.assign({}, e, {custom: true})); save(); toast('Liike tallennettu'); openExercise(e.id); if (view === 'liikkeet') render();
+  },
+  rmcustom: d => { if (!confirm('Poistetaanko oma liike liikepankista? Aiemmat kirjaukset säilyvät.')) return; S.custom = S.custom.filter(e => e.id !== d.id); delete BYID[d.id]; const k = LIB.findIndex(e => e.id === d.id); if (k >= 0) LIB.splice(k, 1); save(); closeSheet(); render(); },
+  showprog: d => { progEx = d.id; progM = null; closeSheet(); go('kehitys'); },
+  metric: d => { progM = d.m; render(); },
+  addbw: () => { const v = num($('#bwIn').value); if (!v || v < 20 || v > 400) { toast('Anna paino kiloina'); return; } S.bw.push({t: Date.now(), kg: v}); save(); render(); },
+  rmbw: d => { S.bw = S.bw.filter(b => String(b.t) !== d.t); save(); render(); },
+  'rest-15': () => { rest.end -= 15000; tickRest(); },
+  'rest+15': () => { rest.end += 15000; rest.total += 15; tickRest(); },
+  reststop: () => stopRest(),
+  export: () => {
+    const blob = new Blob([JSON.stringify({app: 'Kuntosaliapuri', version: 1, exported: new Date().toISOString(), data: S}, null, 1)], {type: 'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kuntosaliapuri-varmuuskopio-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  },
+  import: () => $('#importFile').click(),
+  reloaddb: () => { toast('Ladataan liikekantaa…'); loadDB(true); },
+  wipe: () => { if (!confirm('Poistetaanko KAIKKI treenit, pohjat, omat liikkeet ja kehonpainot? Tätä ei voi perua.')) return; if (!confirm('Oletko varma? Ota tarvittaessa ensin varmuuskopio.')) return; S = DEF(); save(); location.reload(); }
+};
+document.addEventListener('click', e => {
+  unlockAudio();
+  if (e.target.id === 'sheetWrap') { closeSheet(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const f = ACT[b.dataset.act]; if (f) { e.preventDefault(); f(b.dataset, b); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'libq') { libQ = t.value; libN = 60; renderLibList(); return; }
+  if (t.id === 'pickq') { pickQ = t.value; renderPickList(); return; }
+  const f = t.dataset.f; if (!f) return;
+  const w = activeW(); if (!w) return;
+  if (f === 'wname') { w.name = t.value; saveSoon(); return; }
+  const s = w.items[+t.dataset.i].sets[+t.dataset.s]; s[f] = num(t.value); saveSoon();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'progSel') { progEx = t.value; progM = null; render(); }
+  if (t.id === 'restSel') { S.settings.rest = +t.value; save(); }
+  if (t.id === 'autoRest') { S.settings.autoRest = t.checked; save(); }
+  if (t.id === 'sound') { S.settings.sound = t.checked; save(); }
+  if (t.id === 'importFile' && t.files[0]) {
+    t.files[0].text().then(txt => { const j = JSON.parse(txt); const d = j.data || j; if (!d || !Array.isArray(d.workouts)) throw new Error('tiedosto ei ole Kuntosaliapurin varmuuskopio');
+      if (!confirm('Tuodaanko varmuuskopio (' + d.workouts.length + ' treeniä)? Nykyiset tiedot korvataan.')) return;
+      S = Object.assign(DEF(), d); S.settings = Object.assign(DEF().settings, d.settings || {}); save(); location.reload();
+    }).catch(err => toast('Tuonti epäonnistui: ' + err.message, 4000)).finally(() => t.value = '');
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.f === 'w' || e.target.dataset.f === 'r')) { e.preventDefault(); const ins = [...document.querySelectorAll('.sg input')]; const k = ins.indexOf(e.target); if (ins[k + 1]) ins[k + 1].focus(); else e.target.blur(); } if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+setInterval(() => { const el = $('#elapsed'), w = activeW(); if (el && w) el.textContent = clock((Date.now() - w.start) / 1000); }, 1000);
+
+/* ---------- käynnistys ---------- */
+render();
+loadDB();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
