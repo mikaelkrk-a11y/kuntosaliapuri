@@ -1,5 +1,5 @@
 // Kuntosaliapuri – offline-tuki
-const V = 'ksa-v2', RT = 'ksa-rt';
+const V = 'ksa-v4', RT = 'ksa-rt';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {

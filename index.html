@@ -86,7 +86,7 @@ label.l{display:block;font-size:13.5px;color:var(--muted);margin:12px 0 4px}
 .ex-txt{flex:1;min-width:0}
 .ex-txt b{display:block;font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis}
 .ex-txt small{color:var(--muted);font-size:13px}
-.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);padding:3px 9px;font-size:12.5px;margin:0 4px 4px 0;color:var(--n75);border-radius:999px}
+.tag.on{background:var(--acc);border-color:var(--acc);color:var(--ink);font-weight:700}.goal{color:var(--acc);font-weight:600;margin-right:4px}.prog-card{border-color:#3D5424;background:linear-gradient(160deg,#1F2B14,#181C22 60%)}.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);padding:3px 9px;font-size:12.5px;margin:0 4px 4px 0;color:var(--n75);border-radius:999px}
 .anim{background:#fff;border-radius:14px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:12px}
 .anim img{width:100%;height:100%;object-fit:contain}
 ol.instr{padding-left:20px;margin:6px 0;line-height:1.45}
@@ -157,8 +157,9 @@ const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), ms); }
 
 /* ---------- tila ---------- */
-const KEY = 'kuntosaliapuri.v1', DBKEY = 'kuntosaliapuri.db.v1';
-const DEF = () => ({workouts: [], active: null, custom: [], templates: [], bw: [], settings: {rest: 90, autoRest: true, sound: true}});
+const KEY = 'kuntosaliapuri.v1', DBKEY = 'kuntosaliapuri.db.v2';
+try { localStorage.removeItem('kuntosaliapuri.db.v1'); } catch (e) {}
+const DEF = () => ({workouts: [], active: null, custom: [], templates: [], bw: [], programs: [], activeProg: null, settings: {rest: 90, autoRest: true, sound: true}});
 function load() {
   let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   const d = DEF(); s = Object.assign(d, s || {}); s.settings = Object.assign(DEF().settings, s.settings || {}); return s;
@@ -232,6 +233,7 @@ Kohautus käsipainoilla|Dumbbell Shrug|K
 Kohautus taljassa|Cable Shrugs|L
 #Olkapäät
 Pystypunnerrus tangolla|Standing Military Press|T
+Niskan takaa pystypunnerrus|Standing Barbell Press Behind Neck|T
 Istuva pystypunnerrus tangolla|Seated Barbell Military Press|T
 Pystypunnerrus käsipainoilla istuen|Seated Dumbbell Press|K
 Pystypunnerrus käsipainoilla seisten|Standing Dumbbell Press|K
@@ -406,6 +408,216 @@ function addEx(e) { if (BYID[e.id]) return; LIB.push(e); BYID[e.id] = e; }
   const [fi, en, eq, t] = l.split('|'); addEx({id: 'c:' + slug(fi), fi, en, g, eq: EQ[eq] || eq, t: t || 'w'}); }); })();
 S.custom.forEach(e => addEx(Object.assign({}, e, {custom: true})));
 
+/* ---------- valmiit treeniohjelmat ---------- */
+// päivä = [nimi, 'liike|sarjat|toistot' riveittäin]; liikkeen nimi = liikepankin suomenkielinen nimi
+const PROGRAMS = [
+  {id: 'p-golden6', name: 'Arnoldin kultainen kuusikko', split: '1-jakoinen', freq: '3 krt/vko, esim. ma–ke–pe',
+   desc: 'Arnold Schwarzeneggerin klassinen koko kehon ohjelma. Kuusi perusliikettä, sama treeni joka kerta. Sopii aloittelijalle ja tauon jälkeen palaavalle. Nosta painoa, kun saat kaikki toistot puhtaasti.',
+   days: [['Koko kroppa', `Takakyykky|4|10
+Leveä penkkipunnerrus|3|10
+Leuanveto|3|max
+Niskan takaa pystypunnerrus|4|10
+Hauiskääntö tangolla|3|10
+Istumaannousu|3|max`]]},
+  {id: 'p-pushpull', name: 'Veto / työntö', split: '2-jakoinen', freq: '3–4 krt/vko, päivät vuorotellen (A, B, A, B…)',
+   desc: 'Klassinen kaksijako: työntöpäivänä rinta, olkapäät, ojentajat ja etureidet, vetopäivänä selkä, hauis ja takareidet. Lihasryhmät palautuvat, kun toinen puolikas treenaa.',
+   days: [['A: Työntävät', `Penkkipunnerrus|4|6–8
+Vinopenkkipunnerrus käsipainoilla|3|8–10
+Pystypunnerrus käsipainoilla istuen|3|8–10
+Vipunosto sivulle|3|12–15
+Takakyykky|4|6–8
+Reiden ojennus|3|10–12
+Ojentajapunnerrus köydellä|3|10–12
+Pohjenousu seisten|3|12–15`],
+     ['B: Vetävät', `Maastaveto|3|5
+Leuanveto|3|max
+Kulmasoutu tangolla|3|8–10
+Alatalja (istuva taljasoutu)|3|10–12
+Face pull|3|15
+Reiden koukistus maaten|3|10–12
+Hauiskääntö tangolla|3|8–12
+Vasarakääntö|2|10–12`]]},
+  {id: 'p-upperlower', name: 'Ylävartalo / alavartalo', split: '2-jakoinen', freq: '4 krt/vko, esim. ma ylä, ti ala, to ylä, pe ala',
+   desc: 'Toinen suosittu kaksijako: ylävartalopäivänä työntävät ja vetävät liikkeet parina, alavartalopäivänä jalat ja keskivartalo. Jokainen lihasryhmä saa ärsykkeen kahdesti viikossa.',
+   days: [['A: Ylävartalo', `Penkkipunnerrus|4|6–8
+Kulmasoutu tangolla|4|6–8
+Pystypunnerrus käsipainoilla istuen|3|8–10
+Ylätalja leveällä otteella|3|8–10
+Vipunosto sivulle|3|12–15
+Hauiskääntö käsipainoilla|3|10–12
+Ojentajapunnerrus taljassa|3|10–12`],
+     ['B: Alavartalo', `Takakyykky|4|6–8
+Romanialainen maastaveto|3|8–10
+Jalkaprässi|3|10–12
+Reiden koukistus istuen|3|10–12
+Pohjenousu seisten|4|12–15
+Roikkuva jalannosto|3|10–15
+Lankku|3|45 s`]]},
+  {id: 'p-4split-a', name: 'Nelijako A: klassinen', split: '4-jakoinen', freq: '4 krt/vko, esim. ma–ti–to–pe',
+   desc: 'Perinteinen kehonrakennuksen nelijako: rinta ja hauis, selkä ja vatsat, olkapäät ja ojentajat sekä oma päivä jaloille. Jokainen lihasryhmä treenataan kerran viikossa suurella volyymilla.',
+   days: [['1: Rinta + hauis', `Penkkipunnerrus|4|6–8
+Vinopenkkipunnerrus käsipainoilla|3|8–10
+Dipit (rinta)|3|8–12
+Ristikkäistalja|3|12–15
+Hauiskääntö tangolla|3|8–10
+Hauiskääntö vinopenkillä|3|10–12
+Vasarakääntö|2|12`],
+     ['2: Selkä + vatsat', `Maastaveto|4|5
+Leuanveto|3|max
+Kulmasoutu tangolla|3|8–10
+Alatalja (istuva taljasoutu)|3|10–12
+Suorin käsin alasveto taljassa|3|12–15
+Roikkuva jalannosto|3|10–15
+Taljarutistus polvillaan|3|12–15
+Lankku|3|45–60 s`],
+     ['3: Olkapäät + ojentajat', `Pystypunnerrus tangolla|4|6–8
+Arnold-punnerrus|3|8–10
+Vipunosto sivulle|4|12–15
+Takaolkapää laitteessa (reverse fly)|3|12–15
+Kohautus käsipainoilla|3|10–12
+Kapea penkkipunnerrus|3|6–8
+Ranskalainen punnerrus (skullcrusher)|3|8–10
+Ojentaja pään yli köydellä|3|12`],
+     ['4: Jalat', `Takakyykky|4|6–8
+Jalkaprässi|3|10–12
+Romanialainen maastaveto|3|8–10
+Bulgarialainen askelkyykky|3|8–10
+Reiden ojennus|3|12–15
+Reiden koukistus maaten|3|10–12
+Pohjenousu seisten|4|10–15
+Pohjenousu istuen|3|15`]]},
+  {id: 'p-4split-b', name: 'Nelijako B: selkäpainotteinen', split: '4-jakoinen', freq: '4 krt/vko, esim. ma–ti–to–pe',
+   desc: 'Selkä treenataan kahdesti: 1. päivänä painotus leveyteen (ylhäältä vedot), 3. päivänä paksuuteen (soudut ja kohautukset). Jalat on jaettu etureisiin ja pakaroihin/takareisiin.',
+   days: [['1: Rinta + selkä', `Penkkipunnerrus|4|6–8
+Leuanveto|4|max
+Vinopenkkipunnerrus käsipainoilla|3|8–10
+Ylätalja kapealla otteella|3|8–10
+Käsipainoaukaisut|3|10–12
+Suorin käsin alasveto taljassa|3|12–15`],
+     ['2: Etureidet + vatsat', `Takakyykky|4|6–8
+Jalkaprässi|3|10–12
+Bulgarialainen askelkyykky|3|8–10
+Reiden ojennus|3|12–15
+Vatsarulla|3|8–12
+Roikkuva jalannosto|3|10–15
+Pallof press|3|12`],
+     ['3: Olkapäät + selkä', `Pystypunnerrus käsipainoilla istuen|4|8–10
+Kulmasoutu tangolla|4|6–8
+Yhden käden soutu käsipainolla|3|10–12
+Vipunosto sivulle|4|12–15
+Face pull|3|15
+Kohautus tangolla|3|10–12
+Takaolkapää kumarassa käsipainoilla|3|12–15`],
+     ['4: Pakarat + takareidet', `Lantionnosto tangolla (hip thrust)|4|8–10
+Romanialainen maastaveto|4|8–10
+Reiden koukistus istuen|3|10–12
+Taakse askelkyykky|3|10–12
+Pakarapotku taljassa|3|12–15
+Loitonnus laitteessa|3|15
+Nordic curl|3|5–8`]]}
+];
+function progDays(P) {
+  return P.days.map(([name, str]) => ({name, items: str.trim().split('\n').map(l => {
+    const [fi, sets, reps] = l.trim().split('|'); const id = 'c:' + slug(fi), e = BYID[id];
+    if (!e) console.warn('Ohjelman liikettä ei löydy:', fi);
+    return {exId: id, name: e ? e.fi : fi, t: e ? e.t : 'w', sets: +sets, reps};
+  })}));
+}
+const activeProg = () => S.programs.find(p => p.id === S.activeProg) || null;
+/* ---------- oman ohjelman generaattori ---------- */
+// liikepoolit: r = lihasryhmä (korostusta varten), k = C (moninivel/pääliike) tai I (eristävä/apuliike)
+const POOLS = {
+  CHEST_C: {r: 'Rinta', k: 'C', l: ['Penkkipunnerrus', 'Vinopenkkipunnerrus käsipainoilla', 'Penkkipunnerrus käsipainoilla', 'Vinopenkkipunnerrus tangolla', 'Dipit (rinta)']},
+  CHEST_I: {r: 'Rinta', k: 'I', l: ['Käsipainoaukaisut', 'Ristikkäistalja', 'Perhoslaite (pec deck)', 'Vinoaukaisut käsipainoilla']},
+  BACK_V: {r: 'Selkä', k: 'C', l: ['Leuanveto', 'Ylätalja leveällä otteella', 'Ylätalja kapealla otteella', 'Leuanveto vastaotteella']},
+  BACK_H: {r: 'Selkä', k: 'C', l: ['Kulmasoutu tangolla', 'Alatalja (istuva taljasoutu)', 'Yhden käden soutu käsipainolla', 'T-tankosoutu']},
+  BACK_I: {r: 'Selkä', k: 'I', l: ['Suorin käsin alasveto taljassa', 'Face pull', 'Kohautus käsipainoilla']},
+  SHO_C: {r: 'Olkapäät', k: 'C', l: ['Pystypunnerrus tangolla', 'Pystypunnerrus käsipainoilla istuen', 'Arnold-punnerrus']},
+  SHO_I: {r: 'Olkapäät', k: 'I', l: ['Vipunosto sivulle', 'Takaolkapää laitteessa (reverse fly)', 'Vipunosto sivulle taljassa', 'Face pull']},
+  BI: {r: 'Hauis', k: 'I', l: ['Hauiskääntö tangolla', 'Vasarakääntö', 'Hauiskääntö vinopenkillä', 'Scott-kääntö', 'Hauiskääntö taljassa']},
+  TRI: {r: 'Ojentajat', k: 'I', l: ['Ojentajapunnerrus köydellä', 'Ranskalainen punnerrus (skullcrusher)', 'Ojentaja pään yli köydellä', 'Kapea penkkipunnerrus', 'Dipit (ojentajat)']},
+  QUAD_C: {r: 'Etureidet', k: 'C', l: ['Takakyykky', 'Jalkaprässi', 'Etukyykky', 'Hack-kyykky']},
+  QUAD_I: {r: 'Etureidet', k: 'I', l: ['Bulgarialainen askelkyykky', 'Reiden ojennus', 'Askelkyykky käsipainoilla', 'Goblet-kyykky']},
+  HAM_C: {r: 'Takareidet', k: 'C', l: ['Maastaveto', 'Romanialainen maastaveto', 'Suorin jaloin maastaveto']},
+  HAM_R: {r: 'Takareidet', k: 'C', l: ['Romanialainen maastaveto', 'Suorin jaloin maastaveto']},
+  QUAD_S: {r: 'Etureidet', k: 'C', l: ['Etukyykky', 'Jalkaprässi', 'Hack-kyykky']},
+  HAM_I: {r: 'Takareidet', k: 'I', l: ['Reiden koukistus maaten', 'Reiden koukistus istuen', 'Nordic curl']},
+  GLUTE: {r: 'Pakarat', k: 'I', l: ['Lantionnosto tangolla (hip thrust)', 'Pakarapotku taljassa', 'Loitonnus laitteessa', 'Pakarasilta tangolla']},
+  CALF: {r: 'Pohkeet', k: 'I', l: ['Pohjenousu seisten', 'Pohjenousu istuen', 'Pohjenousu jalkaprässissä']},
+  CORE: {r: 'Vatsa', k: 'I', l: ['Lankku', 'Roikkuva jalannosto', 'Taljarutistus polvillaan', 'Vatsarulla', 'Pallof press', 'Kylkilankku']}
+};
+const EMPH = ['Rinta', 'Selkä', 'Olkapäät', 'Hauis', 'Ojentajat', 'Etureidet', 'Takareidet', 'Pakarat', 'Pohkeet', 'Vatsa'];
+const DAYT = {
+  FA: ['QUAD_C', 'CHEST_C', 'BACK_H', 'SHO_C', 'HAM_I', 'BI', 'CORE'],
+  FB: ['HAM_C', 'BACK_V', 'CHEST_C', 'SHO_I', 'QUAD_I', 'TRI', 'CORE'],
+  FC: ['QUAD_C', 'BACK_H', 'CHEST_C', 'GLUTE', 'SHO_I', 'BI', 'CALF'],
+  UA: ['CHEST_C', 'BACK_H', 'SHO_C', 'BACK_V', 'SHO_I', 'BI', 'TRI'],
+  UB: ['CHEST_C', 'BACK_V', 'SHO_C', 'BACK_H', 'CHEST_I', 'TRI', 'BI'],
+  LA: ['QUAD_C', 'HAM_R', 'QUAD_I', 'HAM_I', 'CALF', 'CORE'],
+  LB: ['HAM_C', 'QUAD_S', 'GLUTE', 'QUAD_I', 'CALF', 'CORE'],
+  PU: ['CHEST_C', 'SHO_C', 'CHEST_C', 'SHO_I', 'CHEST_I', 'TRI', 'TRI'],
+  PL: ['BACK_V', 'BACK_H', 'BACK_H', 'BACK_I', 'SHO_I', 'BI', 'BI'],
+  LG: ['QUAD_C', 'HAM_R', 'QUAD_I', 'HAM_I', 'GLUTE', 'CALF', 'CORE']
+};
+const SPLITS = {
+  2: {n: 'Koko kroppa', f: 'esim. ma ja to', d: [['A: Koko kroppa', 'FA'], ['B: Koko kroppa', 'FB']]},
+  3: {n: 'Koko kroppa', f: 'esim. ma–ke–pe', d: [['A: Koko kroppa', 'FA'], ['B: Koko kroppa', 'FB'], ['C: Koko kroppa', 'FC']]},
+  4: {n: 'Ylä- / alavartalo', f: 'esim. ma–ti–to–pe', d: [['A: Ylävartalo', 'UA'], ['B: Alavartalo', 'LA'], ['C: Ylävartalo', 'UB'], ['D: Alavartalo', 'LB']]},
+  5: {n: 'Työntö / veto / jalat + ylä / ala', f: 'esim. ma–pe', d: [['1: Työntävät', 'PU'], ['2: Vetävät', 'PL'], ['3: Jalat', 'LG'], ['4: Ylävartalo', 'UA'], ['5: Alavartalo', 'LB']]},
+  6: {n: 'Työntö / veto / jalat ×2', f: 'esim. ma–la', d: [['1: Työntävät A', 'PU'], ['2: Vetävät A', 'PL'], ['3: Jalat A', 'LG'], ['4: Työntävät B', 'PU'], ['5: Vetävät B', 'PL'], ['6: Jalat B', 'LG']]}
+};
+const SPLITINFO = {2: 'Kaksi koko kehon treeniä: jokainen lihasryhmä kahdesti viikossa.', 3: 'Kolme koko kehon treeniä vaihtelevin liikkein: jokainen lihasryhmä kolmesti viikossa.', 4: 'Ylä- ja alavartalo vuorotellen: jokainen lihasryhmä kahdesti viikossa.', 5: 'Työntävät, vetävät ja jalat sekä ylä- ja alavartalo: lihasryhmät kahdesti viikossa.', 6: 'Työntävät, vetävät ja jalat kahteen kertaan eri liikkein.'};
+const GOALS = {
+  voima: {n: 'Lihasvoima', rest: 180, max: 6, info: 'Raskaat painot ja vähän toistoja (3–6), pitkät palautukset. Pääliikkeet ensin.', set: (k, first) => k === 'C' ? (first ? [5, '3–5'] : [4, '5–6']) : [3, '8–10'], core: '45 s'},
+  kasvu: {n: 'Lihaskasvu', rest: 90, max: 8, info: 'Keskiraskaat painot, 8–12 toistoa ja reilu sarjamäärä. Lihasmassan kasvatukseen.', set: (k, first) => k === 'C' ? (first ? [4, '6–8'] : [3, '8–12']) : [3, '10–15'], core: '45 s'},
+  kesto: {n: 'Kestävyys', rest: 45, max: 8, info: 'Kevyemmät painot, 15–20 toistoa ja lyhyet palautukset. Lopuksi kardio.', set: k => k === 'C' ? [3, '12–15'] : [3, '15–20'], core: '60 s'}
+};
+function genProgram(o) {
+  const G = GOALS[o.goal], SP = SPLITS[o.days], cnt = {};
+  const pick = (pool, used) => { const L = POOLS[pool].l, c = o.goal === 'voima' && POOLS[pool].k === 'C' ? 0 : (cnt[pool] || 0); // voimaohjelmassa samat pääliikkeet joka kerta
+    for (let k = 0; k < L.length; k++) { const id = 'c:' + slug(L[(c + k) % L.length]); if (!used.has(id) && BYID[id]) { cnt[pool] = c + k + 1; return id; } } return null; };
+  const mk = (pool, id, first) => { const e = BYID[id]; let [s, r] = G.set(POOLS[pool].k, first); if (e.t === 't') r = G.core; return {exId: id, name: e.fi, t: e.t, sets: s, reps: r, pool}; };
+  const days = SP.d.map(([name, tk]) => {
+    const used = new Set(), slots = DAYT[tk].slice();
+    for (let i = slots.length - 1; i >= 0 && slots.length > G.max; i--) { const P = POOLS[slots[i]]; if (P.k === 'I' && !o.emph.includes(P.r) && P.r !== 'Vatsa') slots.splice(i, 1); }
+    let firstC = true; const items = [];
+    slots.forEach(pool => { const id = pick(pool, used); if (!id) return; used.add(id); const C = POOLS[pool].k === 'C'; items.push(mk(pool, id, C && firstC)); if (C) firstC = false; });
+    return {name, items, used};
+  });
+  o.emph.forEach(r => {
+    const pools = Object.keys(POOLS).filter(k => POOLS[k].r === r), extra = pools.find(k => POOLS[k].k === 'I') || pools[0];
+    let hit = days.filter(d => d.items.some(it => POOLS[it.pool].r === r));
+    if (!hit.length) hit = days.slice().sort((a, b) => a.items.length - b.items.length).slice(0, Math.min(2, days.length));
+    hit.forEach(d => {
+      d.items.forEach(it => { if (POOLS[it.pool].r === r) it.sets = Math.min(6, it.sets + 1); });
+      const id = pick(extra, d.used); if (!id) return; d.used.add(id);
+      let at = -1; d.items.forEach((x, i) => { if (POOLS[x.pool].r === r) at = i + 1; });
+      if (at < 0) { at = d.items.findIndex(x => ['Vatsa', 'Pohkeet'].includes(POOLS[x.pool].r)); if (at < 0) at = d.items.length; }
+      d.items.splice(at, 0, mk(extra, id, false));
+    });
+  });
+  if (o.goal === 'kesto') days.forEach((d, i) => { const e = BYID['c:' + slug(['Kuntopyörä', 'Soutulaite', 'Crosstrainer'][i % 3])]; d.items.push({exId: e.id, name: e.fi, t: 'c', sets: 1, reps: '10–15 min'}); });
+  days.forEach(d => { delete d.used; d.items.forEach(it => delete it.pool); });
+  const name = (o.name || '').trim() || (G.n + ' · ' + o.days + '×/vko' + (o.emph.length ? ' · ' + o.emph.join(' & ') : ''));
+  const desc = `${SPLITINFO[o.days]} Tavoite: ${G.n.toLowerCase()}. ${G.info} Lepo sarjojen välillä ${clock(G.rest)} min.` + (o.emph.length ? ` Korostus: ${o.emph.join(' ja ').toLowerCase()} – lisäliike ja lisäsarjoja.` : '') + ' Nosta painoa, kun saat tavoitetoistot kaikissa sarjoissa puhtaasti.';
+  return {name, split: SP.n, freq: o.days + ' krt/vko, ' + SP.f, desc, rest: G.rest, days, next: 0, gen: {days: o.days, goal: o.goal, emph: o.emph.slice()}};
+}
+
+function suggestFor(exId, exclude) {
+  const e = exOf(exId), d = e.db, ex = new Set(exclude || []);
+  if (!e.g) return [];
+  return LIB.filter(c => c.id !== exId && !ex.has(c.id) && c.g === e.g && (c.t === 'c') === (e.t === 'c')).map(c => {
+    let s = c.ext ? 0 : 3; if (c.db) s += 1;
+    if (d && c.db) { const pm = (d.primaryMuscles || [])[0]; if (pm && (c.db.primaryMuscles || [])[0] === pm) s += 4; if (d.force && c.db.force === d.force) s += 3; if (d.mechanic && c.db.mechanic === d.mechanic) s += 2; }
+    if (c.custom) s += 2;
+    if (c.eq && c.eq === e.eq) s += 1;
+    const tk = x => new Set(norm(x.en || x.fi).split(/[^a-z]+/).filter(w => w.length > 2 && !['with', 'the', 'and', 'grip', 'medium', 'one', 'two', 'arm'].includes(w)));
+    const a = tk(e), b = tk(c); let sh = 0; b.forEach(w => { if (a.has(w)) sh++; }); s += Math.min(3, sh * 1.5);
+    if (c.db && c.db.level === 'expert') s -= 2;
+    return {c, s};
+  }).sort((a, b) => b.s - a.s || a.c.fi.localeCompare(b.c.fi, 'fi')).slice(0, 8).map(x => x.c);
+}
+
 const IMG = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 const DBURL = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
 const MUS = {abdominals:'vatsa', abductors:'loitontajat', adductors:'lähentäjät', biceps:'hauis', calves:'pohkeet', chest:'rinta', forearms:'kyynärvarret', glutes:'pakarat', hamstrings:'takareidet', lats:'leveä selkälihas', 'lower back':'alaselkä', 'middle back':'keskiselkä', neck:'niska', quadriceps:'etureidet', shoulders:'olkapäät', traps:'epäkäslihas', triceps:'ojentajat'};
@@ -427,7 +639,7 @@ function loadDB(force) {
   if (!navigator.onLine && !force) return Promise.resolve();
   dbLoading = true;
   return fetch(DBURL + '?t=' + Date.now()).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
-    const slim = list.map(d => ({id: d.id, name: d.name, equipment: d.equipment, category: d.category, level: d.level, primaryMuscles: d.primaryMuscles, secondaryMuscles: d.secondaryMuscles, instructions: d.instructions, images: d.images}));
+    const slim = list.map(d => ({id: d.id, name: d.name, equipment: d.equipment, category: d.category, level: d.level, force: d.force, mechanic: d.mechanic, primaryMuscles: d.primaryMuscles, secondaryMuscles: d.secondaryMuscles, instructions: d.instructions, images: d.images}));
     try { localStorage.setItem(DBKEY, JSON.stringify(slim)); } catch (e) {}
     if (force) { location.reload(); return; }
     applyDB(slim); dbLoading = false; if (view === 'liikkeet') render();
@@ -453,10 +665,17 @@ function lastSets(exId, exceptId) {
 function volume(w) { let v = 0; w.items.forEach(it => { if (it.t === 'w' || !it.t) it.sets.forEach(s => { if (has(s.w) && has(s.r)) v += s.w * s.r; }); }); return v; }
 function setCount(w) { return w.items.reduce((a, it) => a + it.sets.filter(filled).length, 0); }
 function defaultName() { const h = new Date().getHours(); return h < 11 ? 'Aamutreeni' : h < 17 ? 'Päivätreeni' : 'Iltatreeni'; }
-function startWorkout(from) {
+function startWorkout(from, prog) {
   if (activeW()) { if (!confirm('Sinulla on treeni kesken. Lopetetaanko se ja aloitetaan uusi?')) return; finishWorkout(true); }
   const w = {id: uid(), start: Date.now(), end: null, name: from ? from.name : defaultName(), items: []};
-  if (from) w.items = from.items.map(it => ({exId: it.exId, name: it.name, t: it.t, sets: it.sets.map(() => ({w: '', r: '', done: false}))}));
+  if (prog) { w.prog = prog; const P = S.programs.find(p => p.id === prog.pid); if (P && P.rest) w.rest = P.rest; }
+  if (from) w.items = from.items.map(it => {
+    const n = Array.isArray(it.sets) ? it.sets.length : it.sets;
+    const o = {exId: it.exId, name: it.name, t: it.t, sets: Array.from({length: n}, () => ({w: '', r: '', done: false}))};
+    if (it.reps) { o.goal = n + ' × ' + it.reps; const g = parseInt(it.reps); if (!isNaN(g)) o.goalR = g; }
+    else if (it.goal) { o.goal = it.goal; if (it.goalR != null) o.goalR = it.goalR; }
+    return o;
+  });
   S.workouts.push(w); S.active = w.id; save(); closeSheet(); go('treeni');
 }
 function addToWorkout(exId) {
@@ -473,7 +692,7 @@ function finishWorkout(silent) {
   w.items = w.items.filter(it => it.sets.length);
   S.active = null; stopRest();
   if (!w.items.length) { S.workouts = S.workouts.filter(x => x !== w); save(); if (!silent) { toast('Tyhjä treeni poistettiin'); render(); } return; }
-  if (!w.end) w.end = Date.now();
+  if (!w.end) { w.end = Date.now(); const P = w.prog && S.programs.find(p => p.id === w.prog.pid); if (P) P.next = (w.prog.d + 1) % P.days.length; }
   save();
   if (!silent) { toast('Treeni tallennettu 💪'); go('historia'); openWorkout(w.id); }
 }
@@ -507,7 +726,15 @@ const VIEWS = {
     if (!w) {
       const fin = finished(), ws = weekStart(Date.now()), thisWeek = fin.filter(x => x.start >= ws).length;
       let h = `<div class="stats"><div class="stat"><b>${thisWeek}</b><span>tällä viikolla</span></div><div class="stat"><b>${fin.length}</b><span>treeniä yhteensä</span></div><div class="stat"><b>${fin[0] ? daysAgo(fin[0].start) : '–'}</b><span>edellinen</span></div></div>`;
-      h += `<button class="btn block" data-act="start" style="min-height:56px;font-size:17px"><span class="ms">play_arrow</span>Aloita uusi treeni</button>`;
+      const P = activeProg();
+      if (P) { const di = (P.next || 0) % P.days.length, d = P.days[di];
+        h += `<div class="card prog-card"><div class="small muted">${esc(P.name)} · ${esc(P.split)}</div><div style="font-size:18px;font-weight:800;margin:4px 0 2px">Seuraavaksi: ${esc(d.name)}</div><div class="small muted">${esc(d.items.map(i => i.name).join(', '))}</div>
+          <div class="btns" style="margin-top:12px"><button class="btn" data-act="startday" data-pid="${P.id}" data-d="${di}" style="min-height:52px"><span class="ms">play_arrow</span>Aloita</button><button class="btn sec" data-act="openprog" data-id="${P.id}">Ohjelma</button></div></div>`;
+        h += `<div class="btns"><button class="btn sec" data-act="start"><span class="ms">add</span>Vapaa treeni</button><button class="btn sec" data-act="programs"><span class="ms">list_alt</span>Ohjelmat</button></div>`;
+      } else {
+        h += `<button class="btn block" data-act="start" style="min-height:56px;font-size:17px"><span class="ms">play_arrow</span>Aloita uusi treeni</button>`;
+        h += `<button class="btn block sec" data-act="programs" style="margin-top:8px"><span class="ms">list_alt</span>Valitse valmis treeniohjelma</button>`;
+      }
       if (S.templates.length) { h += `<h3>Treenipohjat</h3>`; S.templates.forEach(t => h += `<div class="card row"><div class="grow"><b style="color:var(--navy)">${esc(t.name)}</b><div class="small muted">${esc(t.items.map(i => i.name).join(', '))}</div></div><button class="btn sm" data-act="starttpl" data-id="${t.id}">Aloita</button></div>`); }
       if (fin.length) { h += `<h3>Toista aiempi treeni</h3>`; fin.slice(0, 3).forEach(x => h += `<div class="card row"><div class="grow"><b style="color:var(--navy)">${esc(x.name)}</b><div class="small muted">${fmtDate(x.start)} · ${esc(x.items.map(i => i.name).join(', '))}</div></div><button class="btn sm sec" data-act="repeat" data-id="${x.id}">Toista</button></div>`); }
       else h += `<div class="card small muted" style="margin-top:12px;line-height:1.5"><b style="color:var(--navy)">Näin pääset alkuun:</b><br>1. Aloita treeni ja lisää liikkeet liikepankista.<br>2. Kirjaa jokaiseen sarjaan paino ja toistot ja kuittaa sarja ✓-napista. Lepoajastin käynnistyy automaattisesti.<br>3. Lopeta treeni, niin se tallentuu historiaan ja kehitysseurantaan.<br>Seuraavalla kerralla näet edellisen kerran tulokset valmiina harmaalla.</div>`;
@@ -518,7 +745,7 @@ const VIEWS = {
     w.items.forEach((it, i) => {
       const e = exOf(it.exId, it), L = LABELS[it.t] || LABELS.w, prev = lastSets(it.exId, w.id);
       h += `<div class="card excard"><div class="ex-head"><button class="ex-title" data-act="exinfo" data-id="${esc(it.exId)}">${esc(it.name)}</button><button class="iconbtn" data-act="exmenu" data-i="${i}" aria-label="Liikkeen valikko"><span class="ms">more_vert</span></button></div>`;
-      h += `<div class="prev">${prev && prev.length ? 'Edellinen: ' + prev.map(s => setTxt(s, it.t)).join(' · ') : 'Ei aiempia kirjauksia'}</div>`;
+      h += `<div class="prev">${it.goal ? `<span class="goal">Tavoite ${esc(it.goal)}</span> ` : ''}${prev && prev.length ? 'Edellinen: ' + prev.map(s => setTxt(s, it.t)).join(' · ') : 'Ei aiempia kirjauksia'}</div>`;
       h += `<div class="sg h"><span>#</span><span>${L[0]}</span><span>${L[1]}</span><span></span><span></span></div>`;
       it.sets.forEach((s, j) => {
         const ph = phFor(it, j, prev);
@@ -596,7 +823,7 @@ function phFor(it, j, prev) {
   if (prev && prev[j]) return prev[j];
   for (let k = j - 1; k >= 0; k--) { const s = it.sets[k]; if (filled(s)) return s; }
   if (prev && prev.length) return prev[prev.length - 1];
-  return {w: '', r: ''};
+  return {w: '', r: it.goalR != null ? it.goalR : ''};
 }
 function chipsHTML(sel, act) { return [`<button class="chip${!sel ? ' on' : ''}" data-act="${act}" data-g="">Kaikki</button>`].concat(GROUPS.map(g => `<button class="chip${sel === g ? ' on' : ''}" data-act="${act}" data-g="${g}">${g}</button>`)).concat(S.custom.length ? [`<button class="chip${sel === '*oma' ? ' on' : ''}" data-act="${act}" data-g="*oma">Omat</button>`] : []).join(''); }
 function filterLib(q, g) {
@@ -605,7 +832,7 @@ function filterLib(q, g) {
   const rank = e => e.custom ? 0 : e.ext ? 2 : 1;
   return r.sort((a, b) => rank(a) - rank(b) || (words.length ? (norm(a.fi).startsWith(words[0]) ? 0 : 1) - (norm(b.fi).startsWith(words[0]) ? 0 : 1) : 0) || a.fi.localeCompare(b.fi, 'fi'));
 }
-function rowHTML(e, act) { return `<div class="ex-row" data-act="${act}" data-id="${esc(e.id)}"><div class="thumb">${thumb(e)}</div><div class="ex-txt"><b>${esc(e.fi)}</b><small>${esc(e.g)}${e.eq ? ' · ' + esc(e.eq) : ''}${e.custom ? ' · oma' : ''}</small></div>${act === 'pickex' ? `<button class="iconbtn" data-act="exinfo" data-id="${esc(e.id)}" aria-label="Liikkeen tiedot"><span class="ms">info</span></button>` : `<span class="ms" style="color:var(--n50)">chevron_right</span>`}</div>`; }
+function rowHTML(e, act) { return `<div class="ex-row" data-act="${act}" data-id="${esc(e.id)}"><div class="thumb">${thumb(e)}</div><div class="ex-txt"><b>${esc(e.fi)}</b><small>${esc(e.g)}${e.eq ? ' · ' + esc(e.eq) : ''}${e.custom ? ' · oma' : ''}</small></div>${act !== 'exinfo' ? `<button class="iconbtn" data-act="exinfo" data-id="${esc(e.id)}" aria-label="Liikkeen tiedot"><span class="ms">info</span></button>` : `<span class="ms" style="color:var(--n50)">chevron_right</span>`}</div>`; }
 function renderLibList() {
   const el = $('#liblist'); if (!el) return;
   const r = filterLib(libQ, libG);
@@ -688,14 +915,109 @@ function weekChart(fin) {
 
 /* ---------- alapaneeli (sheet) ---------- */
 let sheetOpen = false, animT = null;
-function openSheet(html) { $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; $('#sheet').scrollTop = 0; document.body.style.overflow = 'hidden'; if (!sheetOpen) history.pushState({sheet: 1}, ''); sheetOpen = true; }
-function closeSheet(fromPop) { if (!sheetOpen) return; sheetOpen = false; clearInterval(animT); $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; document.body.style.overflow = ''; if (fromPop !== true) history.back(); }
-window.addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); });
-const sheetHead = t => `<div class="sheet-h"><h2>${t}</h2><button class="iconbtn" data-act="close" aria-label="Sulje"><span class="ms">close</span></button></div>`;
+let ignorePop = false;
+function openSheet(html, keepScroll) { const st = $('#sheet').scrollTop; clearInterval(animT); $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; $('#sheet').scrollTop = keepScroll ? st : 0; document.body.style.overflow = 'hidden'; if (!sheetOpen) history.pushState({sheet: 1}, ''); sheetOpen = true; }
+function closeSheet(fromPop) { if (!sheetOpen) return; sheetOpen = false; sheetReturn = null; clearInterval(animT); $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; document.body.style.overflow = ''; if (fromPop !== true) { ignorePop = true; history.back(); } }
+window.addEventListener('popstate', () => { if (ignorePop) { ignorePop = false; return; } if (sheetOpen) closeSheet(true); });
+const sheetHead = (t, back) => `<div class="sheet-h">${back ? `<button class="iconbtn" ${back} aria-label="Takaisin"><span class="ms">arrow_back</span></button>` : ''}<h2>${t}</h2><button class="iconbtn" data-act="close" aria-label="Sulje"><span class="ms">close</span></button></div>`;
 
-function openPicker() {
-  pickQ = ''; pickG = '';
-  openSheet(sheetHead('Lisää liike') + `<div class="search"><span class="ms">search</span><input class="f" id="pickq" type="search" placeholder="Hae liikettä" autocomplete="off"></div><div class="chips" id="pickchips">${chipsHTML('', 'pickg')}</div><div id="picklist"></div><button class="btn block sec" data-act="newex" style="margin-top:10px"><span class="ms">add</span>Luo oma liike</button>`);
+/* ---------- treeniohjelmat: näkymät ---------- */
+let pickMode = 'add', swapCtx = null, sheetReturn = null;
+let wz = null;
+function openWizard(replaceId) {
+  const P = replaceId && S.programs.find(p => p.id === replaceId);
+  wz = P && P.gen ? {days: P.gen.days, goal: P.gen.goal, emph: P.gen.emph.slice(), name: P.name, replace: P.id} : {days: 3, goal: 'kasvu', emph: [], name: '', replace: null};
+  renderWizard();
+}
+function renderWizard(keep) {
+  const G = GOALS[wz.goal];
+  let h = sheetHead(wz.replace ? 'Luo ohjelma uudelleen' : 'Luo oma ohjelma', wz.replace ? `data-act="openprog" data-id="${wz.replace}"` : 'data-act="programs"');
+  h += `<div class="card"><b>1. Kuinka monta kertaa viikossa treenaat?</b><div class="chips" style="margin-top:10px;padding-bottom:4px">${[2, 3, 4, 5, 6].map(n => `<button class="chip${wz.days === n ? ' on' : ''}" data-act="wzdays" data-v="${n}" style="min-width:52px;font-size:16px">${n}×</button>`).join('')}</div><div class="small muted">${esc(SPLITS[wz.days].n)}: ${esc(SPLITINFO[wz.days])}</div></div>`;
+  h += `<div class="card"><b>2. Mikä on tavoitteesi?</b><div class="list" style="margin-top:10px">${Object.keys(GOALS).map(k => `<div class="ex-row" data-act="wzgoal" data-v="${k}"><span class="ms" style="color:${wz.goal === k ? 'var(--acc)' : 'var(--n50)'}">${wz.goal === k ? 'radio_button_checked' : 'radio_button_unchecked'}</span><div class="ex-txt"><b>${GOALS[k].n}</b><small>${esc(GOALS[k].info)}</small></div></div>`).join('')}</div></div>`;
+  h += `<div class="card"><b>3. Haluatko korostaa joitain lihasryhmiä?</b> <span class="small muted">(valinnainen, enintään 2)</span><div class="chips" style="flex-wrap:wrap;margin-top:10px;padding-bottom:4px">${EMPH.map(r => `<button class="chip${wz.emph.includes(r) ? ' on' : ''}" data-act="wzemph" data-v="${r}">${r}</button>`).join('')}</div><div class="small muted">Korostetut lihasryhmät saavat lisäliikkeen ja lisäsarjoja.</div></div>`;
+  h += `<div class="card"><label class="l" style="margin-top:0" for="wzName">Ohjelman nimi (valinnainen)</label><input class="f" id="wzName" value="${esc(wz.name)}" placeholder="${esc(G.n + ' · ' + wz.days + '×/vko' + (wz.emph.length ? ' · ' + wz.emph.join(' & ') : ''))}"></div>`;
+  h += `<button class="btn block" data-act="wzcreate" style="min-height:54px"><span class="ms">auto_awesome</span>${wz.replace ? 'Luo uudelleen (korvaa nykyisen)' : 'Luo ohjelma'}</button>`;
+  openSheet(h, keep);
+}
+function openPrograms() {
+  let h = sheetHead('Treeniohjelmat') + `<button class="btn block" data-act="wizard" style="min-height:54px;margin-bottom:6px"><span class="ms">auto_awesome</span>Luo oma ohjelma tavoitteidesi mukaan</button>`;
+  if (S.programs.length) {
+    h += `<h3 style="margin-top:0">Omat ohjelmat</h3>`;
+    S.programs.forEach(p => h += `<button class="wk" data-act="openprog" data-id="${p.id}"><b>${esc(p.name)}</b>${p.id === S.activeProg ? ' <span class="tag on">Käytössä</span>' : ''}<div class="meta">${esc(p.split)} · ${p.days.map(d => esc(d.name)).join(' · ')}</div></button>`);
+    h += `<h3>Valmiit ohjelmat</h3>`;
+  }
+  ['1-jakoinen', '2-jakoinen', '4-jakoinen'].forEach(sp => {
+    if (!S.programs.length) h += `<h3 style="margin-top:${sp === '1-jakoinen' ? 0 : 18}px">${sp}</h3>`;
+    PROGRAMS.filter(p => p.split === sp).forEach(p => h += `<button class="wk" data-act="progprev" data-id="${p.id}"><b>${esc(p.name)}</b>${S.programs.length ? ` <span class="tag">${p.split}</span>` : ''}<div class="meta">${esc(p.freq)}</div><div class="meta">${p.days.map(d => esc(d[0])).join(' · ')}</div></button>`);
+  });
+  openSheet(h);
+}
+function dayHTML(d, rows) { return `<div class="card"><b style="font-size:16.5px">${esc(d.name)}</b><table class="sets" style="margin-top:6px">${rows}</table></div>`; }
+function openProgPreview(id) {
+  const P = PROGRAMS.find(p => p.id === id), days = progDays(P), own = S.programs.find(p => p.src === id);
+  let h = sheetHead(esc(P.name), 'data-act="programs"') + `<div><span class="tag">${P.split}</span><span class="tag">${esc(P.freq)}</span></div><p class="small muted" style="line-height:1.5;margin:6px 2px 12px">${esc(P.desc)}</p>`;
+  days.forEach(d => h += dayHTML(d, d.items.map(it => `<tr><td colspan="2"><span data-act="exinfo" data-id="${it.exId}" style="cursor:pointer">${esc(it.name)}</span></td><td style="text-align:right;white-space:nowrap" class="muted">${it.sets} × ${esc(it.reps)}</td></tr>`).join('')));
+  h += `<button class="btn block" data-act="progadopt" data-id="${id}" style="margin-top:6px">${own ? 'Ota käyttöön uutena kopiona' : 'Ota ohjelma käyttöön'}</button>`;
+  if (own) h += `<button class="btn block sec" data-act="openprog" data-id="${own.id}" style="margin-top:8px">Avaa oma versiosi</button>`;
+  h += `<p class="small muted" style="margin:10px 2px">Käyttöön otettu ohjelma on oma kopiosi: voit vaihtaa liikkeitä, sarjoja ja toistoja vapaasti.</p>`;
+  openSheet(h);
+}
+function openProg(pid, keep) {
+  const P = S.programs.find(p => p.id === pid); if (!P) return openPrograms();
+  let h = sheetHead(esc(P.name), 'data-act="programs"') + `<div><span class="tag">${esc(P.split)}</span>${P.freq ? `<span class="tag">${esc(P.freq)}</span>` : ''}${P.rest ? `<span class="tag">Lepo ${clock(P.rest)}</span>` : ''}${P.id === S.activeProg ? '<span class="tag on">Käytössä</span>' : ''}</div>`;
+  if (P.desc && P.gen) h += `<p class="small muted" style="line-height:1.5;margin:6px 2px 4px">${esc(P.desc)}</p>`;
+  if (P.id !== S.activeProg) h += `<button class="btn block" data-act="setactive" data-id="${P.id}" style="margin:8px 0">Ota tämä ohjelma käyttöön</button>`;
+  h += `<p class="small muted" style="margin:8px 2px 12px">Napauta liikettä vaihtaaksesi sen tai muuttaaksesi sarjoja ja toistoja.</p>`;
+  P.days.forEach((d, di) => {
+    h += `<div class="card"><div class="row"><b class="grow" style="font-size:16.5px">${esc(d.name)}${di === (P.next || 0) % P.days.length && P.id === S.activeProg ? ' <span class="tag on">Seuraava</span>' : ''}</b><button class="btn sm" data-act="startday" data-pid="${P.id}" data-d="${di}"><span class="ms">play_arrow</span>Aloita</button></div>
+      <div class="list" style="margin-top:10px">${d.items.map((it, i) => `<div class="ex-row" data-act="pitem" data-pid="${P.id}" data-d="${di}" data-i="${i}" style="min-height:52px"><div class="ex-txt"><b>${esc(it.name)}</b><small>${it.sets} × ${esc(it.reps)}</small></div><span class="ms" style="color:var(--n50)">edit</span></div>`).join('')}</div>
+      <button class="btn ghost sm" data-act="paddex" data-pid="${P.id}" data-d="${di}" style="margin-top:4px"><span class="ms">add</span>Lisää liike</button></div>`;
+  });
+  if (P.gen) h += `<button class="btn sec block" data-act="wizard" data-id="${P.id}" style="margin-top:6px"><span class="ms">tune</span>Muuta valintoja ja luo uudelleen</button>`;
+  h += `<button class="btn danger block" data-act="rmprog" data-id="${P.id}" style="margin-top:6px">Poista ohjelma</button>`;
+  openSheet(h, keep);
+}
+function openPItem(pid, di, i) {
+  const P = S.programs.find(p => p.id === pid), it = P.days[di].items[i];
+  swapCtx = {kind: 'prog', pid, d: di, i};
+  const back = `data-act="openprog" data-id="${pid}"`;
+  openSheet(sheetHead(esc(it.name), back) + `<div class="card"><b>Sarjat ja toistot</b><div class="row" style="margin-top:8px"><div style="width:90px"><label class="l" style="margin-top:0">Sarjat</label><input class="f" id="piSets" inputmode="numeric" value="${it.sets}"></div><div class="grow"><label class="l" style="margin-top:0">Toistot (esim. 8–12, max, 45 s)</label><input class="f" id="piReps" value="${esc(it.reps)}"></div></div>
+    <button class="btn block" data-act="savesr" style="margin-top:10px">Tallenna</button></div>
+    <div class="list">
+    <div class="ex-row" data-act="suggest"><span class="ms">auto_awesome</span><div class="ex-txt"><b>Ehdota vaihtoehtoista liikettä</b><small>Sama lihasryhmä ja liiketyyppi</small></div></div>
+    <div class="ex-row" data-act="swaplist"><span class="ms">search</span><div class="ex-txt"><b>Vaihda hakemalla listasta</b></div></div>
+    <div class="ex-row" data-act="exinfo" data-id="${esc(it.exId)}"><span class="ms">info</span><div class="ex-txt"><b>Liikkeen tiedot ja video</b></div></div>
+    ${i > 0 ? `<div class="ex-row" data-act="pmv" data-dir="-1"><span class="ms">arrow_upward</span><div class="ex-txt"><b>Siirrä ylöspäin</b></div></div>` : ''}
+    ${i < P.days[di].items.length - 1 ? `<div class="ex-row" data-act="pmv" data-dir="1"><span class="ms">arrow_downward</span><div class="ex-txt"><b>Siirrä alaspäin</b></div></div>` : ''}
+    <div class="ex-row" data-act="prm" style="color:var(--red)"><span class="ms">delete</span><div class="ex-txt"><b>Poista liike ohjelmasta</b></div></div></div>`);
+}
+function swapTarget() {
+  const c = swapCtx; if (!c) return null;
+  if (c.kind === 'prog') { const P = S.programs.find(p => p.id === c.pid); return P && P.days[c.d].items[c.i]; }
+  const w = activeW(); return w && w.items[c.i];
+}
+function swapBack() { const c = swapCtx; return c.kind === 'prog' ? `data-act="pitem" data-pid="${c.pid}" data-d="${c.d}" data-i="${c.i}"` : `data-act="exmenu" data-i="${c.i}"`; }
+function openSuggest() {
+  const it = swapTarget(); if (!it) return closeSheet();
+  let excl = [];
+  if (swapCtx.kind === 'prog') excl = S.programs.find(p => p.id === swapCtx.pid).days[swapCtx.d].items.map(x => x.exId);
+  else excl = activeW().items.map(x => x.exId);
+  const sug = suggestFor(it.exId, excl);
+  openSheet(sheetHead('Vaihtoehdot: ' + esc(it.name), swapBack()) + (sug.length ? `<p class="small muted" style="margin:0 2px 10px">Sama lihasryhmä, samankaltainen liike. Napauta valitaksesi, ⓘ näyttää ohjeen ja videon.</p><div class="list">${sug.map(e => rowHTML(e, 'swapto')).join('')}</div>` : empty('search_off', 'Ei ehdotuksia tälle liikkeelle.'))
+    + `<button class="btn block sec" data-act="swaplist" style="margin-top:10px"><span class="ms">search</span>Hae koko listasta</button>`);
+}
+function doSwap(exId) {
+  const it = swapTarget(); if (!it) return closeSheet();
+  const e = exOf(exId); it.exId = exId; it.name = e.fi; it.t = e.t;
+  if (swapCtx.kind === 'wk') it.sets = it.sets.map(() => ({w: '', r: '', done: false}));
+  save(); toast('Vaihdettu: ' + e.fi);
+  if (swapCtx.kind === 'prog') openProg(swapCtx.pid); else { closeSheet(); render(); }
+}
+
+function openPicker(mode) {
+  pickMode = mode || 'add'; pickQ = ''; pickG = '';
+  const titles = {add: 'Lisää liike', swap: 'Vaihda liike', progadd: 'Lisää liike ohjelmaan'};
+  openSheet(sheetHead(titles[pickMode], pickMode === 'swap' ? swapBack() : pickMode === 'progadd' ? `data-act="openprog" data-id="${swapCtx.pid}"` : '') + `<div class="search"><span class="ms">search</span><input class="f" id="pickq" type="search" placeholder="Hae liikettä" autocomplete="off"></div><div class="chips" id="pickchips">${chipsHTML('', 'pickg')}</div><div id="picklist"></div><button class="btn block sec" data-act="newex" style="margin-top:10px"><span class="ms">add</span>Luo oma liike</button>`);
   renderPickList();
 }
 function openExercise(id) {
@@ -703,7 +1025,7 @@ function openExercise(id) {
   const q = e.en || e.fi;
   const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q + (e.en ? ' exercise proper form' : ' liike tekniikka'));
   const gif = 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q + (e.en ? ' exercise gif' : ' liike'));
-  let h = sheetHead(esc(e.fi));
+  let h = sheetHead(esc(e.fi), sheetReturn && sheetOpen ? 'data-act="sheetback"' : '');
   if (d && d.images && d.images.length) h += `<div class="anim"><img id="animImg" src="${IMG + d.images[0]}" alt="${esc(e.fi)}"></div>`;
   if (e.en && e.en !== e.fi) h += `<div class="muted small" style="margin:-4px 0 8px">${esc(e.en)}</div>`;
   h += `<div>${e.g ? `<span class="tag">${esc(e.g)}</span>` : ''}${e.eq ? `<span class="tag">${esc(e.eq)}</span>` : ''}${d && d.level ? `<span class="tag">${LVL[d.level] || d.level}</span>` : ''}${e.custom ? '<span class="tag">Oma liike</span>' : ''}</div>`;
@@ -744,6 +1066,7 @@ function openExMenu(i) {
     <div class="ex-row" data-act="exinfo" data-id="${esc(it.exId)}"><span class="ms">info</span><div class="ex-txt"><b>Liikkeen tiedot ja video</b></div></div>
     ${i > 0 ? `<div class="ex-row" data-act="mv" data-i="${i}" data-d="-1"><span class="ms">arrow_upward</span><div class="ex-txt"><b>Siirrä ylöspäin</b></div></div>` : ''}
     ${i < w.items.length - 1 ? `<div class="ex-row" data-act="mv" data-i="${i}" data-d="1"><span class="ms">arrow_downward</span><div class="ex-txt"><b>Siirrä alaspäin</b></div></div>` : ''}
+    <div class="ex-row" data-act="wksuggest" data-i="${i}"><span class="ms">swap_horiz</span><div class="ex-txt"><b>Vaihda liike</b><small>Ehdotukset tai haku listasta</small></div></div>
     <div class="ex-row" data-act="rmex" data-i="${i}" style="color:var(--red)"><span class="ms">delete</span><div class="ex-txt"><b>Poista liike treenistä</b></div></div></div>`);
 }
 
@@ -760,11 +1083,42 @@ function stopRest() { clearInterval(rest.h); rest.h = null; $('#rest').hidden = 
 const ACT = {
   tab: d => { closeSheet(); go(d.v); },
   close: () => closeSheet(),
+  sheetback: () => { const f = sheetReturn; if (f) f(); else closeSheet(); },
+  programs: () => { sheetReturn = () => openPrograms(); openPrograms(); },
+  progprev: d => { sheetReturn = () => openProgPreview(d.id); openProgPreview(d.id); },
+  progadopt: d => { const src = PROGRAMS.find(p => p.id === d.id); const P = {id: 'pr:' + uid(), src: src.id, name: src.name, split: src.split, freq: src.freq, days: progDays(src), next: 0}; S.programs.push(P); S.activeProg = P.id; save(); toast('Ohjelma otettu käyttöön'); sheetReturn = () => openProg(P.id, true); openProg(P.id); render(); },
+  openprog: d => { sheetReturn = () => openProg(d.id, true); openProg(d.id); },
+  setactive: d => { S.activeProg = d.id; save(); toast('Ohjelma otettu käyttöön'); openProg(d.id, true); render(); },
+  rmprog: d => { if (!confirm('Poistetaanko ohjelma? Tehdyt treenit säilyvät historiassa.')) return; S.programs = S.programs.filter(p => p.id !== d.id); if (S.activeProg === d.id) S.activeProg = null; save(); openPrograms(); render(); },
+  startday: d => { const P = S.programs.find(p => p.id === d.pid), day = P.days[+d.d]; startWorkout({name: P.days.length > 1 ? day.name.replace(/^[A-Z0-9]+:\s*/, '') : P.name, items: day.items}, {pid: P.id, d: +d.d}); },
+  pitem: d => { sheetReturn = () => openPItem(d.pid, +d.d, +d.i); openPItem(d.pid, +d.d, +d.i); },
+  paddex: d => { swapCtx = {kind: 'prog', pid: d.pid, d: +d.d}; openPicker('progadd'); },
+  savesr: () => { const it = swapTarget(); const n = parseInt($('#piSets').value); const r = $('#piReps').value.trim(); if (!n || n < 1 || n > 20 || !r) { toast('Tarkista sarjat ja toistot'); return; } it.sets = n; it.reps = r; save(); toast('Tallennettu'); openProg(swapCtx.pid); },
+  pmv: d => { const c = swapCtx, items = S.programs.find(p => p.id === c.pid).days[c.d].items, j = c.i + +d.dir; [items[c.i], items[j]] = [items[j], items[c.i]]; save(); openProg(c.pid); },
+  prm: () => { const c = swapCtx, items = S.programs.find(p => p.id === c.pid).days[c.d].items; if (!confirm('Poistetaanko ' + items[c.i].name + ' ohjelmasta?')) return; items.splice(c.i, 1); save(); openProg(c.pid); },
+  suggest: () => { sheetReturn = () => openSuggest(); openSuggest(); },
+  swaplist: () => { sheetReturn = () => openPicker('swap'); openPicker('swap'); },
+  swapto: d => doSwap(d.id),
+  wizard: d => openWizard(d.id),
+  wzdays: d => { wz.days = +d.v; renderWizard(true); },
+  wzgoal: d => { wz.goal = d.v; renderWizard(true); },
+  wzemph: d => { const i = wz.emph.indexOf(d.v); if (i >= 0) wz.emph.splice(i, 1); else if (wz.emph.length >= 2) { toast('Voit valita enintään 2 lihasryhmää'); return; } else wz.emph.push(d.v); renderWizard(true); },
+  wzcreate: () => {
+    const g = genProgram(wz);
+    if (wz.replace) { const P = S.programs.find(p => p.id === wz.replace); if (P && !confirm('Korvataanko nykyinen ohjelma? Tekemäsi liikemuutokset korvautuvat.')) return; Object.assign(P, g); S.activeProg = P.id; }
+    else { g.id = 'pr:' + uid(); S.programs.push(g); S.activeProg = g.id; }
+    const id = wz.replace || g.id; save(); toast('Ohjelma luotu ja otettu käyttöön'); sheetReturn = () => openProg(id, true); openProg(id); render();
+  },
+  wksuggest: d => { swapCtx = {kind: 'wk', i: +d.i}; sheetReturn = () => openSuggest(); openSuggest(); },
   start: () => startWorkout(),
   starttpl: d => startWorkout(S.templates.find(t => t.id === d.id)),
   repeat: d => { const w = S.workouts.find(x => x.id === d.id); startWorkout({name: w.name, items: w.items}); },
-  pick: () => openPicker(),
-  pickex: d => addToWorkout(d.id),
+  pick: () => { sheetReturn = null; openPicker('add'); },
+  pickex: d => {
+    if (pickMode === 'swap') return doSwap(d.id);
+    if (pickMode === 'progadd') { const P = S.programs.find(p => p.id === swapCtx.pid), e = exOf(d.id); P.days[swapCtx.d].items.push({exId: d.id, name: e.fi, t: e.t, sets: 3, reps: e.t === 'c' ? '20 min' : e.t === 't' ? '45 s' : '8–12'}); save(); toast('Lisätty: ' + e.fi); return openProg(P.id); }
+    addToWorkout(d.id);
+  },
   addex: d => addToWorkout(d.id),
   exinfo: d => openExercise(d.id),
   exmenu: d => openExMenu(+d.i),
@@ -777,7 +1131,7 @@ const ACT = {
     if (!s.done) { const ph = phFor(it, +d.s, lastSets(it.exId, w.id));
       if (!has(s.w) && has(ph.w)) s.w = ph.w; if (!has(s.r) && has(ph.r)) s.r = ph.r; if (it.t === 'b' && !has(s.w)) s.w = 0;
       if (!filled(s)) { toast('Kirjaa ensin ' + (LABELS[it.t] || LABELS.w)[1].toLowerCase()); return; }
-      s.done = true; if (S.settings.autoRest && it.t !== 'c') startRest(S.settings.rest);
+      s.done = true; if (S.settings.autoRest && it.t !== 'c') startRest(w.rest || S.settings.rest);
     } else s.done = false;
     save(); render();
   },
@@ -822,6 +1176,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'libq') { libQ = t.value; libN = 60; renderLibList(); return; }
+  if (t.id === 'wzName') { if (wz) wz.name = t.value; return; }
   if (t.id === 'pickq') { pickQ = t.value; renderPickList(); return; }
   const f = t.dataset.f; if (!f) return;
   const w = activeW(); if (!w) return;
